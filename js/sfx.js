@@ -21,11 +21,13 @@ function ac() {
   }
   return ctx;
 }
+const tries = {};
 function load(name) {
   if (buffers[name] || loading[name]) return;
-  loading[name] = fetch(BASE + name + '.mp3').then((r) => r.arrayBuffer())
+  loading[name] = fetch(BASE + name + '.mp3', { cache: 'force-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
-    .then((b) => { buffers[name] = b; }).catch(() => { delete loading[name]; });
+    .then((b) => { buffers[name] = b; })
+    .catch(() => { delete loading[name]; tries[name] = (tries[name] || 0) + 1; if (tries[name] < 6) setTimeout(() => load(name), 800 * tries[name]); });
 }
 export function unlock() { try { const c = ac(); if (c && c.state === 'suspended') c.resume(); } catch (e) {} }
 export function isLocked() { const c = ac(); return !c || c.state !== 'running'; }
@@ -33,6 +35,7 @@ export function isMuted() { return muted; }
 export function toggleMute() { muted = !muted; localStorage.setItem('sabla-mute', muted ? '1' : '0'); return muted; }
 
 export function play(name) {
+  if (window.__sfxlog) window.__sfxlog.push(name);
   if (muted) return;
   const c = ac(); if (!c || c.state !== 'running') return;
   for (const [f, vol, rate] of MAP[name] || []) {
@@ -43,3 +46,4 @@ export function play(name) {
 }
 // تحميل مبكر
 try { ac(); } catch (e) {}
+export function stats() { return { state: ctx && ctx.state, loaded: Object.keys(buffers).sort(), muted }; }

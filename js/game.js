@@ -66,22 +66,22 @@ SEG({
   setup(s) {
     const g = s.seg, du = g.duels[g.d];
     du.p = [role(s, 0, g.d), role(s, 1, g.d)]; du.starter = (g.first + g.d) % 2; du.winner = null;
-    g.clock = null; g.flash = null; g.hold = null; g.freeze = null; g.stage = 'ready';
+    g.clock = null; g.flash = null; g.hold = null; g.freeze = null; g.cpaused = false; g.stage = 'ready';
   },
   step(s) { return `الجولة ${s.seg.d + 1} من 3`; },
-  who(s) { const g = s.seg, du = g.duels[g.d]; if (!du.p) return ''; if (g.stage === 'ready') return `${pname(s, du.p[0])} ضد ${pname(s, du.p[1])}`; return g.clock ? `دور ${pname(s, du.p[g.hold ? g.hold.next : g.clock.active])}` : ''; },
+  who(s) { const g = s.seg, du = g.duels[g.d]; if (!du.p) return ''; if (g.stage === 'ready') return `${pname(s, du.p[0])} ضد ${pname(s, du.p[1])}`; if (g.stage === 'duelEnd') return `${pname(s, du.p[du.winner])} فاز بالجولة`; return g.clock ? `دور ${pname(s, du.p[g.hold ? g.hold.next : g.clock.active])}` : ''; },
   bank(g) { const c = g.clock; if (c && c.since) { c.left[c.active] = Math.max(0, c.left[c.active] - (now() - c.since)); c.since = now(); } },
   cmd(s, c) {
     const g = s.seg, du = g.duels[g.d];
     if (c === 'go' && g.stage === 'ready') { const T = s.opts.clockSec * 1000; g.clock = { left: [T, T], active: du.starter, since: now() }; g.stage = 'play'; fx(s, 'start'); }
     else if (g.stage === 'play' && (c === 'ok' || c === 'pass')) {
-      if ((g.freeze && now() < g.freeze) || g.hold) return;
+      if ((g.freeze && now() < g.freeze) || g.hold || g.cpaused) return;
       const it = du.items[du.i % du.items.length];
       if (c === 'ok') { this.bank(g); g.clock.since = null; g.hold = { until: now() + 1100, next: 1 - g.clock.active }; g.flash = { a: it.a, n: s.fxn + 1, ok: 1 }; fx(s, 'correct'); }
       else { du.i++; g.flash = { a: it.a, n: s.fxn + 1, ok: 0 }; g.freeze = now() + 3000; fx(s, 'wrong'); }
     }
-    else if (c === 'cpause' && g.clock && g.clock.since) { this.bank(g); g.clock.since = null; }
-    else if (c === 'cresume' && g.clock && !g.clock.since && !g.hold && g.stage === 'play') g.clock.since = now();
+    else if (c === 'cpause' && g.clock && (g.clock.since || g.hold) && !g.cpaused) { this.bank(g); g.clock.since = null; g.cpaused = true; }
+    else if (c === 'cresume' && g.cpaused && g.stage === 'play') { g.cpaused = false; if (!g.hold) g.clock.since = now(); }
     else if (c === 'next' && g.stage === 'duelEnd') {
       g.d++;
       if (g.d >= 3 || Math.max(...g.score) >= 2) return 'done';
@@ -92,7 +92,7 @@ SEG({
     const g = s.seg, c = g.clock;
     let ch = false;
     if (g.freeze && now() >= g.freeze) { g.freeze = null; ch = true; }
-    if (g.hold && now() >= g.hold.until && g.stage === 'play') { const du = g.duels[g.d]; du.i++; c.active = g.hold.next; c.since = now(); g.hold = null; fx(s, 'whoosh'); ch = true; }
+    if (g.hold && now() >= g.hold.until && g.stage === 'play') { const du = g.duels[g.d]; du.i++; c.active = g.hold.next; c.since = g.cpaused ? null : now(); g.hold = null; fx(s, 'whoosh'); ch = true; }
     if (g.stage !== 'play' || !c || !c.since) return ch;
     if (now() - c.since >= c.left[c.active]) {
       c.left[c.active] = 0; c.since = null;
@@ -133,7 +133,7 @@ SEG({
     if (g.stage === 'play') {
       const it = du.items[du.i % du.items.length];
       return `<div class="ans">الصورة: <b>${esc(it.a)}</b></div><div class="row">${btn('ok', '✅ صح', 'ok', ' ')}${btn('pass', '⏭ باس', '', 'p')}
-      ${g.clock.since ? btn('cpause', '⏸ إيقاف', '', '') : btn('cresume', '▶ كمّل', '', '')}</div><p class="note kbonly">مسافة = صح · P = باس</p>`;
+      ${g.cpaused ? btn('cresume', '▶ كمّل', '', '') : btn('cpause', '⏸ إيقاف', '', '')}</div><p class="note kbonly">مسافة = صح · P = باس</p>`;
     }
     return btn('next', 'التالي ⟵', 'pri', 'Enter');
   },
@@ -155,7 +155,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.q) % 2; g.pts = 70; g.opened = [0, 0, 0, 0, 0, 0]; g.tries = 3; g.res = null; g.stage = 'turn'; },
   step(s) { const g = s.seg; return `تذكرة ${Math.floor(g.q / 2) + 1} من 3`; },
-  who(s) { const g = s.seg; return `دور ${s.teams[g.team].name}: ${names(s, g.team)}`; },
+  who(s) { const g = s.seg; if (g.stage === 'reveal') return g.res === 'win' ? `${s.teams[g.team].name} جابوها +${g.pts}` : `${s.teams[g.team].name} ما جابوها`; return `دور ${s.teams[g.team].name}: ${names(s, g.team)}`; },
   open(s, i) { const g = s.seg; if (g.stage !== 'play' || g.opened[i]) return; g.opened[i] = 1; g.pts = Math.max(10, g.pts - 10); fx(s, 'scratch'); },
   cmd(s, c, a) {
     const g = s.seg;
@@ -207,9 +207,9 @@ SEG({
   rules: ['لاعب من كل فريق يشوف نفس الكلمة على جواله', 'يلمّح لزميله بكلمة وحدة فقط، والفريقين بالتناوب', 'زميله يخمّن بصوت عالي — أول فريق يجيبها ياخذ النقطة', '5 كلمات، وكل تلميح الهوست يقدر يرفضه'],
   init(s) { return { w: 0, words: deal('shifra', B.SHIFRA, 5), first: rnd2(), err: {} }; },
   begin(s) { this.setup(s); },
-  setup(s) { const g = s.seg; g.turn = (g.first + g.w) % 2; g.hints = [[], []]; g.cluer = [role(s, 0, g.w), role(s, 1, g.w)]; g.won = null; g.err = {}; g.stage = 'intro2'; },
+  setup(s) { const g = s.seg; g.turn = (g.first + g.w) % 2; g.hints = [[], []]; g.passes = 0; g.cluer = [role(s, 0, g.w), role(s, 1, g.w)]; g.won = null; g.err = {}; g.stage = 'intro2'; },
   step(s) { return `الكلمة ${s.seg.w + 1} من 5`; },
-  who(s) { const g = s.seg, t = g.turn; if (g.stage === 'clue') return `دور ${pname(s, g.cluer[t])} يلمّح`; if (g.stage === 'guess') return `دور ${names(s, t, g.cluer[t])} يخمّن`; return `الملمّحون: ${pname(s, g.cluer[0])} و ${pname(s, g.cluer[1])}`; },
+  who(s) { const g = s.seg, t = g.turn; if (g.stage === 'clue') return `دور ${pname(s, g.cluer[t])} يلمّح`; if (g.stage === 'guess') return `دور ${names(s, t, g.cluer[t])} يخمّن`; if (g.stage === 'won') return `${s.teams[g.won].name} جابوها`; if (g.stage === 'none') return 'ولا أحد جابها'; return `الملمّحون: ${pname(s, g.cluer[0])} و ${pname(s, g.cluer[1])}`; },
   addHint(s, text) {
     const g = s.seg, w = g.words[g.w];
     const h = String(text || '').trim().split(/\s+/)[0] || '';
@@ -218,7 +218,7 @@ SEG({
     if (nh.includes(nw) || nw.includes(nh) && nh.length >= 2) return 'التلميح قريب من الكلمة نفسها!';
     g.hints[g.turn].push({ h, ok: 1 }); g.stage = 'guess'; tStart(s, 30, 'guess'); fx(s, 'pop'); return null;
   },
-  pass(s) { const g = s.seg; g.turn = 1 - g.turn; if (g.hints[0].length + g.hints[1].length >= 12) { g.stage = 'none'; tStop(s); fx(s, 'timeup'); return; } g.stage = 'clue'; tStart(s, 30, 'clue'); },
+  pass(s) { const g = s.seg; g.turn = 1 - g.turn; g.passes = (g.passes || 0) + 1; if (g.hints[0].length + g.hints[1].length >= 12 || g.passes >= 14) { g.stage = 'none'; tStop(s); fx(s, 'timeup'); return; } g.stage = 'clue'; tStart(s, 30, 'clue'); },
   cmd(s, c, a) {
     const g = s.seg;
     if (c === 'go' && g.stage === 'intro2') { g.stage = 'clue'; tStart(s, 30, 'clue'); fx(s, 'start'); }
@@ -273,7 +273,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.k) % 2; g.actor = role(s, g.team, Math.floor(g.k / 2)); g.i = 0; g.res = []; g.stage = 'turn'; },
   step(s) { return `الدور ${s.seg.k + 1} من 4`; },
-  who(s) { const g = s.seg; return `دور ${pname(s, g.actor)} يمثّل · ${names(s, g.team, g.actor)} يخمّن`; },
+  who(s) { const g = s.seg; if (g.stage === 'turnEnd') return `${pname(s, g.actor)} و ${names(s, g.team, g.actor)}: ${g.res.filter(Boolean).length} من 5`; return `دور ${pname(s, g.actor)} يمثّل · ${names(s, g.team, g.actor)} يخمّن`; },
   cur(g) { return g.words[g.k * 5 + g.i]; },
   mark(s, ok) {
     const g = s.seg; if (g.stage !== 'play') return;
@@ -327,7 +327,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.rev = 1; g.lives = [3, 3]; g.buzzT = null; g.saved = null; g.won = null; g.stage = 'ready'; },
   step(s) { return `الجولة ${s.seg.r + 1} من 5`; },
-  who(s) { const g = s.seg; return g.stage === 'buzzed' ? `دور ${s.teams[g.buzzT].name}: ${names(s, g.buzzT)}` : 'الكل على الجرس 🔔'; },
+  who(s) { const g = s.seg; if (g.stage === 'won') return `${s.teams[g.won].name} جابوها`; if (g.stage === 'none') return 'ولا أحد جابها'; return g.stage === 'buzzed' ? `دور ${s.teams[g.buzzT].name}: ${names(s, g.buzzT)}` : 'الكل على الجرس 🔔'; },
   buzz(s, t) {
     const g = s.seg; if (g.stage !== 'clues' || g.lives[t] <= 0) return;
     g.saved = tLeft(s); g.buzzT = t; g.attempt = 4 - g.lives[t]; g.stage = 'buzzed'; tStart(s, 10, 'answer'); fx(s, 'buzz');
@@ -393,7 +393,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.ans = {}; g.award = [0, 0]; g.stage = 'ready'; },
   step(s) { return `الجولة ${s.seg.r + 1} من 5`; },
-  who(s) { return 'الكل يكتب جوابه بالجوال'; },
+  who(s) { return s.seg.stage === 'reveal' ? `${s.teams[0].name} +${s.seg.award[0]} · ${s.teams[1].name} +${s.seg.award[1]}` : 'الكل يكتب جوابه بالجوال'; },
   reveal(s) {
     const g = s.seg, it = g.items[g.r];
     for (const t of [0, 1]) {
@@ -449,7 +449,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.alloc = [Array(8).fill(0), Array(8).fill(0)]; g.locked = [0, 0]; g.stage = 'ready'; },
   step(s) { return `الجولة ${s.seg.r + 1} من 3`; },
-  who(s) { return 'الفريقين يوزّعون من الجوال'; },
+  who(s) { return s.seg.stage === 'reveal' ? `${s.teams[0].name} +${s.seg.got[0]} · ${s.teams[1].name} +${s.seg.got[1]}` : 'الفريقين يوزّعون من الجوال'; },
   reveal(s) { const g = s.seg, a = g.items[g.r].a; g.got = [g.alloc[0][a], g.alloc[1][a]]; g.score[0] += g.got[0]; g.score[1] += g.got[1]; g.stage = 'reveal'; tStop(s); fx(s, 'drum'); },
   cmd(s, c) {
     const g = s.seg;
@@ -500,8 +500,8 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.pa = [role(s, 0, g.q), role(s, 1, g.q)]; g.pb = [role(s, 0, g.q + 1), role(s, 1, g.q + 1)]; g.a = [null, null]; g.d = [null, null]; g.stage = 'ready'; },
   step(s) { return `السؤال ${s.seg.q + 1} من 5`; },
-  who(s) { const g = s.seg; return g.stage === 'b' ? `ينقذون: ${pname(s, g.pb[0])} و ${pname(s, g.pb[1])}` : `يحددون: ${pname(s, g.pa[0])} و ${pname(s, g.pa[1])}`; },
-  final(g, t) { return g.a[t] == null ? g.d[t] : g.a[t] + (g.d[t] || 0); },
+  who(s) { const g = s.seg; if (g.stage === 'reveal') return g.win === 2 ? 'تعادل — نقطة للفريقين' : g.win >= 0 ? `${s.teams[g.win].name} الأقرب +1` : 'ولا فريق جاوب'; return g.stage === 'b' ? `ينقذون: ${pname(s, g.pb[0])} و ${pname(s, g.pb[1])}` : `يحددون: ${pname(s, g.pa[0])} و ${pname(s, g.pa[1])}`; },
+  final(g, t) { return g.a[t] == null ? (g.d[t] ? g.d[t] : null) : g.a[t] + (g.d[t] || 0); },
   toB(s) { const g = s.seg; g.stage = 'b'; tStart(s, 25, 'b'); fx(s, 'lock'); },
   reveal(s) {
     const g = s.seg, ans = g.items[g.q].a;
@@ -556,7 +556,7 @@ SEG({
       return `<div class="lead2">${esc(it.q)}</div><div class="secret"><small>رقم زميلك</small><b>${g.a[t] ?? 'ما حدد'}</b></div>
         <form class="col gap" data-inform="adj" data-sign="1"><div class="row"><button type="button" class="btn signbtn on" data-sign="1">+ زِد</button><button type="button" class="btn signbtn" data-sign="-1">− نقّص</button></div>
         <input name="v" type="number" inputmode="numeric" placeholder="${g.a[t] == null ? 'اكتب الرقم كامل' : 'كم تزيد أو تنقص؟'}" autocomplete="off"><button class="btn pri big">قفّل 🔒</button></form>
-        <button class="btn" data-in="adj" data-a='{"v":0}'>خلّه مثل ما هو ✓</button>`;
+        ${g.a[t] == null ? '' : `<button class="btn" data-in="adj" data-a='{"v":0}'>خلّه مثل ما هو ✓</button>`}`;
     }
     if (g.stage === 'a' || g.stage === 'b') return `<div class="bigmsg">زميلك يفكر… 🤔</div>`;
     return null;
@@ -571,7 +571,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.q) % 2; const k = Math.floor(g.q / 2); g.chooser = role(s, g.team, k); g.dist = role(s, g.team, k + 1); g.pick = null; g.blocks = [0, 0, 0, 0, 0]; g.stage = 'ready'; },
   step(s) { return `سؤال ${Math.floor(s.seg.q / 2) + 1} من 3`; },
-  who(s) { const g = s.seg; return g.stage === 'dist' || g.stage === 'reveal' ? `دور ${pname(s, g.dist)} يوزّع على اختيار ${pname(s, g.chooser)}` : `دور ${pname(s, g.chooser)} يختار بالسر`; },
+  who(s) { const g = s.seg; if (g.stage === 'reveal') return `${s.teams[g.team].name} +${g.pts}`; return g.stage === 'dist' ? `دور ${pname(s, g.dist)} يوزّع على اختيار ${pname(s, g.chooser)}` : `دور ${pname(s, g.chooser)} يختار بالسر`; },
   reveal(s) { const g = s.seg; g.pts = g.pick == null ? 0 : g.blocks[g.pick] * 25; g.score[g.team] += g.pts; g.stage = 'reveal'; tStop(s); fx(s, g.pts >= 50 ? 'correct' : 'reveal'); },
   cmd(s, c) {
     const g = s.seg;
@@ -629,7 +629,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.k) % 2; g.actor = role(s, g.team, Math.floor(g.k / 2)); g.cur = null; g.res = null; g.stage = 'pick'; },
   step(s) { return `الكلمة ${s.seg.k + 1} من 6`; },
-  who(s) { const g = s.seg; return g.stage === 'pick' ? `دور ${pname(s, g.actor)} يختار رقم` : `دور ${pname(s, g.actor)} يمثّل · ${names(s, g.team, g.actor)} يخمّن`; },
+  who(s) { const g = s.seg; if (g.stage === 'res') return g.res === 'win' ? `${s.teams[g.team].name} +${g.cur}` : g.res === 'bet' ? `راح الرهان: ${s.teams[1 - g.team].name} +${g.cur}` : 'ولا أحد جابها'; return g.stage === 'pick' ? `دور ${pname(s, g.actor)} يختار رقم` : `دور ${pname(s, g.actor)} يمثّل · ${names(s, g.team, g.actor)} يخمّن`; },
   pickTile(s, n) { const g = s.seg, tl = g.tiles[n - 1]; if (g.stage !== 'pick' || !tl || tl.used) return; g.cur = n; g.stage = 'ready'; fx(s, 'pop'); },
   end(s, ok) {
     const g = s.seg, tl = g.tiles[g.cur - 1]; tl.used = 1; tStop(s);
