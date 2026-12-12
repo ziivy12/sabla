@@ -1,8 +1,8 @@
 // لوحة المقدم للجوال — أزرار كبيرة تحت، شاشة مصغّرة، والجواب واضح
-import * as G from './game.js?v=8';
-import { connect } from './net.js?v=8';
-import { morph, bindEvents, clock } from './ui.js?v=8';
-import * as S from './sfx.js?v=8';
+import * as G from './game.js?v=9';
+import { connect } from './net.js?v=9';
+import { morph, bindEvents, clock } from './ui.js?v=9';
+import * as S from './sfx.js?v=9';
 
 const qs = new URLSearchParams(location.search);
 const code = (qs.get('r') || '').toUpperCase(), key = qs.get('k') || '';
@@ -27,7 +27,8 @@ let fresh = 0; // آخر مرة وصلت حالة من الشاشة
 const net = NEED_LOGIN ? { send() {} } : connect(code, {
   status(st) { connected = st === 'SUBSCRIBED'; if (connected) net.send('sync', {}); document.getElementById('conn').className = 'conn ' + (connected ? 'on' : 'off'); },
   state(s) {
-    const first = !fresh; fresh = Date.now(); state = s; clock.off = Date.now() - s.now;
+    const first = !fresh; fresh = Date.now(); clock.off = Date.now() - s.now;
+    settle(s); state = s;
     try { localStorage.setItem(HK, JSON.stringify(s)); } catch (e) {}
     render(); if (first) fit();
   },
@@ -37,6 +38,22 @@ if (!NEED_LOGIN) {
 }
 // أوامر الإعدادات تتطبق على الجوال فوراً (والشاشة تأكدها بعدين)
 const INSTANT = new Set(['teamName', 'clockSec', 'toggleSeg', 'move', 'kick']);
+// إعدادات ما تأكدت من الشاشة بعد (مثلاً الشاشة مسكّرة) — تنحفظ وتنرسل أول ما تفتح الشاشة
+const PK = 'sabla-host-pending-' + code;
+let pending = {};
+try { pending = JSON.parse(localStorage.getItem(PK)) || {}; } catch (e) {}
+const savePending = () => { try { localStorage.setItem(PK, JSON.stringify(pending)); } catch (e) {} };
+const pkey = (c, a) => (c === 'teamName' ? 'teamName' + a.t : c === 'clockSec' ? 'clockSec' : null);
+const done = (s, c, a) => (c === 'teamName' ? s.teams[a.t].name === (String(a.name || '').slice(0, 18) || s.teams[a.t].name) : c === 'clockSec' ? s.opts.clockSec === Math.max(15, Math.min(120, Number(a.v) || 40)) : true);
+function settle(s) {
+  let changed = false;
+  for (const [k, m] of Object.entries(pending)) {
+    if (s.phase !== 'lobby' || done(s, m.c, m.a)) { delete pending[k]; changed = true; continue; }
+    G.hostCmd(s, m.c, m.a); // نعرضه مثل ما كتبه المقدم
+    if (Date.now() - (m.t || 0) > 800) { m.t = Date.now(); net.send('cmd', { k: key, c: m.c, a: m.a }); changed = true; }
+  }
+  if (changed) savePending();
+}
 
 const ACT_SKIP = new Set(['toggleSeg', 'award', 'open', 'tile', 'kick', 'move', 'score']);
 function arrange(html) {
@@ -80,6 +97,7 @@ $app.addEventListener('click', (e) => {
 bindEvents($app, { cmd: (c, a) => {
   if (navigator.vibrate) navigator.vibrate(25);
   net.send('cmd', { k: key, c, a });
+  const pk = pkey(c, a); if (pk) { pending[pk] = { c, a, t: Date.now() }; savePending(); }
   if (state && INSTANT.has(c)) { try { G.hostCmd(state, c, a); localStorage.setItem(HK, JSON.stringify(state)); render(); } catch (e) {} }
 } });
 // لو ما وصلت حالة جديدة نطلبها مرة ثانية بسرعة

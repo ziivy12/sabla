@@ -1,8 +1,8 @@
 // الشاشة الرئيسية — هي صاحبة الحالة (المرجع)، والجوالات ترسل لها
-import * as G from './game.js?v=8';
-import * as S from './sfx.js?v=8';
-import { connect } from './net.js?v=8';
-import { morph, bindEvents, clock, confetti, baseUrl } from './ui.js?v=8';
+import * as G from './game.js?v=9';
+import * as S from './sfx.js?v=9';
+import { connect } from './net.js?v=9';
+import { morph, bindEvents, clock, confetti, baseUrl } from './ui.js?v=9';
 
 clock.tv = true;
 const qs = new URLSearchParams(location.search);
@@ -16,7 +16,7 @@ const SK = 'sabla-tv-' + code;
 let state;
 window.__sabla = () => state;
 try { state = JSON.parse(localStorage.getItem(SK)); } catch (e) {}
-if (!state || state.code !== code) state = G.newState(code);
+if (!state || state.code !== code) { state = G.newState(code); try { localStorage.setItem(SK, JSON.stringify(state)); } catch (e) {} } // نحفظ الغرفة من أول لحظة (نفس رمز المقدم لو انسكّرت الشاشة)
 
 const joinUrl = baseUrl() + 'play.html?r=' + code;
 const hostUrl = () => baseUrl() + 'host.html?r=' + code + '&k=' + state.hostKey;

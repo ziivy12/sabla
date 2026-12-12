@@ -1,7 +1,7 @@
 // جوال اللاعب
-import * as G from './game.js?v=8';
-import { connect } from './net.js?v=8';
-import { morph, bindEvents, clock } from './ui.js?v=8';
+import * as G from './game.js?v=9';
+import { connect } from './net.js?v=9';
+import { morph, bindEvents, clock } from './ui.js?v=9';
 
 const qs = new URLSearchParams(location.search);
 const $app = document.getElementById('app');
@@ -28,6 +28,7 @@ function joinForm() {
     <div class="teampick"><button class="teambtn t0bg" name="team" value="0">${G.esc(teams[0].name)}</button><button class="teambtn t1bg" name="team" value="1">${G.esc(teams[1].name)}</button></div></form>
     ${connected ? '' : '<p class="note">جاري الاتصال…</p>'}</div>`;
   if ($app.dataset.mode !== 'join') { $app.innerHTML = html; $app.dataset.mode = 'join'; }
+  paintTeams();
   const f = document.getElementById('jf');
   f.onsubmit = (e) => {
     e.preventDefault();
@@ -40,6 +41,13 @@ function joinForm() {
   };
 }
 
+// أسماء الفرق يكتبها المقدم — نحدّث أزرار الاختيار بدون ما نمسح اسم اللاعب
+function paintTeams() {
+  const bs = $app.querySelectorAll('.teambtn'); if (!bs.length) return;
+  bs.forEach((b, t) => { b.disabled = !state; b.textContent = state ? state.teams[t].name : '…'; });
+  const n = $app.querySelector('#jf .lead'); if (n) n.textContent = state ? 'اختر فريقك' : 'لحظة نجيب أسماء الفرق…';
+}
+
 function send(c, a) { if (net) net.send('input', { pid, c, a }); }
 
 function render() {
@@ -49,7 +57,7 @@ function render() {
   if (!me) {
     const saved = JSON.parse(localStorage.getItem(JK()) || 'null');
     if (saved && Date.now() - lastJoin > 2500) { lastJoin = Date.now(); send('join', saved); }
-    if (!saved) { joinForm(); return; }
+    if (!saved) { joinForm(); paintTeams(); return; }
     if ($app.dataset.mode !== 'wait') { $app.innerHTML = '<div class="pbody"><div class="bigmsg">لحظة… ⏳</div></div>'; $app.dataset.mode = 'wait'; }
     return;
   }
