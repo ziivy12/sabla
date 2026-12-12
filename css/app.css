@@ -513,3 +513,18 @@ html.tvroot { font-size: clamp(8px, min(1.12vw, 1.95vh), 30px); }
 
 .wrongflash { opacity: 0; }
 .flashname { opacity: 0; } .flashname.anim { opacity: 1; }
+
+/* سطر الدور + هامش أمان لأطراف التلفزيون (overscan) */
+.whobar { margin-top: .35rem; font-weight: 800; font-size: 1.45rem; color: #1a0f3d; background: linear-gradient(135deg, #ffe39a, var(--gold)); padding: .15em 1em; border-radius: 99px; white-space: nowrap; box-shadow: 0 6px 18px rgba(255, 190, 70, .35); }
+.hud { grid-template-columns: 1fr minmax(0, auto) 1fr; }
+.tvpage .tv { padding: 3vh 3.5vw 2.2vh; }
+.inapp .tv { padding: 4.5vh 5vw 3.5vh; }
+.inapp .tvctl { top: 4vh; left: 5vw; }
+.hname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14ch; }
+
+.preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.picframe { overflow: hidden; }
+.pic.full { width: 100%; height: 100%; }
+.pic img.photo { width: 100%; height: 100%; object-fit: cover; border-radius: 30px; }
+.pic img.logo { width: 100%; height: 100%; object-fit: contain; }
+.okmark { z-index: 2; } .flashname { z-index: 3; bottom: 1rem; }

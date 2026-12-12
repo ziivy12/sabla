@@ -38,8 +38,9 @@ export function newState(code) {
 const now = () => Date.now();
 function fx(s, name) { s.fxn++; s.fx.push({ n: s.fxn, s: name }); if (s.fx.length > 8) s.fx.shift(); }
 export function teamP(s, t) { return Object.entries(s.players).filter(([, p]) => p.team === t).sort((a, b) => a[1].t - b[1].t).map(([id]) => id); }
-function role(s, t, k) { const l = teamP(s, t); return l.length ? l[((k % l.length) + l.length) % l.length] : null; }
-const pname = (s, pid) => (pid && s.players[pid] ? s.players[pid].name : '—');
+function role(s, t, k) { const l = teamP(s, t); return l.length ? l[((k % l.length) + l.length) % l.length] : 'team:' + t; }
+const pname = (s, pid) => (pid && s.players[pid] ? s.players[pid].name : pid && pid.startsWith('team:') ? 'فريق ' + s.teams[+pid[5]].name : '—');
+const names = (s, t, except) => teamP(s, t).filter((p) => p !== except).map((p) => pname(s, p)).join(' و ') || 'فريق ' + s.teams[t].name;
 const tname = (s, t) => s.teams[t].name;
 
 // مؤقت عام
@@ -68,6 +69,7 @@ SEG({
     g.clock = null; g.flash = null; g.hold = null; g.freeze = null; g.stage = 'ready';
   },
   step(s) { return `الجولة ${s.seg.d + 1} من 3`; },
+  who(s) { const g = s.seg, du = g.duels[g.d]; if (!du.p) return ''; if (g.stage === 'ready') return `${pname(s, du.p[0])} ضد ${pname(s, du.p[1])}`; return g.clock ? `دور ${pname(s, du.p[g.hold ? g.hold.next : g.clock.active])}` : ''; },
   bank(g) { const c = g.clock; if (c && c.since) { c.left[c.active] = Math.max(0, c.left[c.active] - (now() - c.since)); c.since = now(); } },
   cmd(s, c) {
     const g = s.seg, du = g.duels[g.d];
@@ -115,10 +117,12 @@ SEG({
         <div class="who">${esc(pname(s, du.p[t]))}</div><div class="sub">${esc(tname(s, t))}</div>
         <div class="digits tmr sec" ${attr}></div><div class="meter"><i class="bar" ${bar}></i></div></div>`;
     };
-    const img = it.emoji ? `<img src="${twemoji(it.emoji)}" alt="">` : `<img src="${it.img}" alt="" class="flag">`;
+    const isFlag = /flagcdn/.test(it.img || ''), isLogo = /تطبيقات|شعارات/.test(du.cat);
+    const img = it.emoji ? `<img src="${twemoji(it.emoji)}" alt="">` : `<img src="${it.img}" alt="" class="${isFlag ? 'flag' : isLogo ? 'logo' : 'photo'}">`;
+    const pre = [1, 2, 3].map((k) => du.items[(du.i + k) % du.items.length]).filter((x) => x.img).map((x) => `<img src="${x.img}" alt="" class="preload">`).join('');
     return `<div class="clockrow">
       ${side(0)}
-      <div class="picframe ${g.stage === 'duelEnd' ? 'dim' : ''}">${g.freeze ? `<div class="freeze" key="fz${du.i}">❄️<b>مجمّد</b><span class="tmr nob" data-end="${g.freeze}"></span></div>` : `<div class="pic" key="p${du.i}">${img}</div>`}
+      <div class="picframe ${g.stage === 'duelEnd' ? 'dim' : ''}">${pre}${g.freeze ? `<div class="freeze" key="fz${du.i}">❄️<b>مجمّد</b><span class="tmr nob" data-end="${g.freeze}"></span></div>` : `<div class="pic ${!isFlag && !isLogo && !it.emoji ? 'full' : ''}" key="p${du.i}">${img}</div>`}
         ${g.hold ? `<div class="okmark" key="ok${g.flash.n}">✓</div>` : ''}${g.flash && (g.hold || g.freeze) ? `<div class="flashname ${g.flash.ok ? 'ok' : 'pass'}" key="f${g.flash.n}">${esc(g.flash.a)}</div>` : ''}</div>
       ${side(1)}</div>
       ${g.stage === 'duelEnd' ? `<div class="banner t${du.winner}bg enter" key="w${g.d}">${esc(pname(s, du.p[du.winner]))} فاز بالجولة لفريق ${esc(tname(s, du.winner))}</div>` : `<div class="hint">${esc(du.cat)}</div>`}`;
@@ -151,6 +155,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.q) % 2; g.pts = 70; g.opened = [0, 0, 0, 0, 0, 0]; g.tries = 3; g.res = null; g.stage = 'turn'; },
   step(s) { const g = s.seg; return `تذكرة ${Math.floor(g.q / 2) + 1} من 3`; },
+  who(s) { const g = s.seg; return `دور ${s.teams[g.team].name}: ${names(s, g.team)}`; },
   open(s, i) { const g = s.seg; if (g.stage !== 'play' || g.opened[i]) return; g.opened[i] = 1; g.pts = Math.max(10, g.pts - 10); fx(s, 'scratch'); },
   cmd(s, c, a) {
     const g = s.seg;
@@ -204,6 +209,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.turn = (g.first + g.w) % 2; g.hints = [[], []]; g.cluer = [role(s, 0, g.w), role(s, 1, g.w)]; g.won = null; g.err = {}; g.stage = 'intro2'; },
   step(s) { return `الكلمة ${s.seg.w + 1} من 5`; },
+  who(s) { const g = s.seg, t = g.turn; if (g.stage === 'clue') return `دور ${pname(s, g.cluer[t])} يلمّح`; if (g.stage === 'guess') return `دور ${names(s, t, g.cluer[t])} يخمّن`; return `الملمّحون: ${pname(s, g.cluer[0])} و ${pname(s, g.cluer[1])}`; },
   addHint(s, text) {
     const g = s.seg, w = g.words[g.w];
     const h = String(text || '').trim().split(/\s+/)[0] || '';
@@ -267,6 +273,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.k) % 2; g.actor = role(s, g.team, Math.floor(g.k / 2)); g.i = 0; g.res = []; g.stage = 'turn'; },
   step(s) { return `الدور ${s.seg.k + 1} من 4`; },
+  who(s) { const g = s.seg; return `دور ${pname(s, g.actor)} يمثّل · ${names(s, g.team, g.actor)} يخمّن`; },
   cur(g) { return g.words[g.k * 5 + g.i]; },
   mark(s, ok) {
     const g = s.seg; if (g.stage !== 'play') return;
@@ -320,6 +327,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.rev = 1; g.lives = [3, 3]; g.buzzT = null; g.saved = null; g.won = null; g.stage = 'ready'; },
   step(s) { return `الجولة ${s.seg.r + 1} من 5`; },
+  who(s) { const g = s.seg; return g.stage === 'buzzed' ? `دور ${s.teams[g.buzzT].name}: ${names(s, g.buzzT)}` : 'الكل على الجرس 🔔'; },
   buzz(s, t) {
     const g = s.seg; if (g.stage !== 'clues' || g.lives[t] <= 0) return;
     g.saved = tLeft(s); g.buzzT = t; g.attempt = 4 - g.lives[t]; g.stage = 'buzzed'; tStart(s, 10, 'answer'); fx(s, 'buzz');
@@ -385,6 +393,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.ans = {}; g.award = [0, 0]; g.stage = 'ready'; },
   step(s) { return `الجولة ${s.seg.r + 1} من 5`; },
+  who(s) { return 'الكل يكتب جوابه بالجوال'; },
   reveal(s) {
     const g = s.seg, it = g.items[g.r];
     for (const t of [0, 1]) {
@@ -440,6 +449,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.alloc = [Array(8).fill(0), Array(8).fill(0)]; g.locked = [0, 0]; g.stage = 'ready'; },
   step(s) { return `الجولة ${s.seg.r + 1} من 3`; },
+  who(s) { return 'الفريقين يوزّعون من الجوال'; },
   reveal(s) { const g = s.seg, a = g.items[g.r].a; g.got = [g.alloc[0][a], g.alloc[1][a]]; g.score[0] += g.got[0]; g.score[1] += g.got[1]; g.stage = 'reveal'; tStop(s); fx(s, 'drum'); },
   cmd(s, c) {
     const g = s.seg;
@@ -490,6 +500,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.pa = [role(s, 0, g.q), role(s, 1, g.q)]; g.pb = [role(s, 0, g.q + 1), role(s, 1, g.q + 1)]; g.a = [null, null]; g.d = [null, null]; g.stage = 'ready'; },
   step(s) { return `السؤال ${s.seg.q + 1} من 5`; },
+  who(s) { const g = s.seg; return g.stage === 'b' ? `ينقذون: ${pname(s, g.pb[0])} و ${pname(s, g.pb[1])}` : `يحددون: ${pname(s, g.pa[0])} و ${pname(s, g.pa[1])}`; },
   final(g, t) { return g.a[t] == null ? g.d[t] : g.a[t] + (g.d[t] || 0); },
   toB(s) { const g = s.seg; g.stage = 'b'; tStart(s, 25, 'b'); fx(s, 'lock'); },
   reveal(s) {
@@ -560,6 +571,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.q) % 2; const k = Math.floor(g.q / 2); g.chooser = role(s, g.team, k); g.dist = role(s, g.team, k + 1); g.pick = null; g.blocks = [0, 0, 0, 0, 0]; g.stage = 'ready'; },
   step(s) { return `سؤال ${Math.floor(s.seg.q / 2) + 1} من 3`; },
+  who(s) { const g = s.seg; return g.stage === 'dist' || g.stage === 'reveal' ? `دور ${pname(s, g.dist)} يوزّع على اختيار ${pname(s, g.chooser)}` : `دور ${pname(s, g.chooser)} يختار بالسر`; },
   reveal(s) { const g = s.seg; g.pts = g.pick == null ? 0 : g.blocks[g.pick] * 25; g.score[g.team] += g.pts; g.stage = 'reveal'; tStop(s); fx(s, g.pts >= 50 ? 'correct' : 'reveal'); },
   cmd(s, c) {
     const g = s.seg;
@@ -617,6 +629,7 @@ SEG({
   begin(s) { this.setup(s); },
   setup(s) { const g = s.seg; g.team = (g.first + g.k) % 2; g.actor = role(s, g.team, Math.floor(g.k / 2)); g.cur = null; g.res = null; g.stage = 'pick'; },
   step(s) { return `الكلمة ${s.seg.k + 1} من 6`; },
+  who(s) { const g = s.seg; return g.stage === 'pick' ? `دور ${pname(s, g.actor)} يختار رقم` : `دور ${pname(s, g.actor)} يمثّل · ${names(s, g.team, g.actor)} يخمّن`; },
   pickTile(s, n) { const g = s.seg, tl = g.tiles[n - 1]; if (g.stage !== 'pick' || !tl || tl.used) return; g.cur = n; g.stage = 'ready'; fx(s, 'pop'); },
   end(s, ok) {
     const g = s.seg, tl = g.tiles[g.cur - 1]; tl.used = 1; tStop(s);
@@ -757,9 +770,10 @@ export function tvView(s, joinUrl) {
     <div class="winbadge ${g.winner >= 0 ? 't' + g.winner + 'bg' : ''}">${g.winner >= 0 ? `${esc(tname(s, g.winner))} فازوا بالفقرة 🏆` : 'تعادل!'}</div></div>`;
   else inner = d.tv(s);
   const step = g.stage === 'intro' || g.stage === 'result' ? '' : d.step(s);
+  const who = g.stage === 'intro' || g.stage === 'result' || !d.who ? '' : d.who(s);
   return `<div class="hud">
       <div class="hteam t0"><span class="hname">${esc(tname(s, 0))}</span><b class="hscore" key="s0${g.score[0]}">${g.score[0]}</b></div>
-      <div class="hmid"><span class="hseg">${d.icon} ${esc(d.name)}</span><small>${esc(step)}</small></div>
+      <div class="hmid"><span class="hseg">${d.icon} ${esc(d.name)}</span><small>${esc(step)}</small>${who ? `<span class="whobar" key="wb${esc(who)}">${esc(who)}</span>` : ''}</div>
       <div class="hteam t1"><b class="hscore" key="s1${g.score[1]}">${g.score[1]}</b><span class="hname">${esc(tname(s, 1))}</span></div>
     </div>
     <main class="stage">${inner}</main>

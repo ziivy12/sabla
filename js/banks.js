@@ -1,3 +1,4 @@
+import { CLOCK_IMG } from './clockimg.js';
 // بنك محتوى «سبلة» — أسئلة عُمان والخليج والعالم
 // كل فقرة لها مصفوفة خاصة. المعرّفات تُشتق من النص لتفادي التكرار بين الجلسات.
 
@@ -6,7 +7,7 @@ const F = (s) => s.trim().split(/\n/).map(l => { const [iso, ...n] = l.trim().sp
 const E = (s) => s.trim().split(/\n/).map(l => { const t = l.trim(); const i = t.indexOf(' '); return { emoji: t.slice(0, i), a: t.slice(i + 1) }; });
 
 // ───────── 1) تحدي الساعة: صور تُسمّى بسرعة ─────────
-export const CLOCK = [
+const CLOCK_OLD = [
   { cat: 'أعلام الدول', items: F(`
 om عُمان
 sa السعودية
@@ -297,6 +298,8 @@ tz تنزانيا`) },
 🏋️ رفع أثقال
 🧗 تسلق`) },
 ];
+
+export const CLOCK = [CLOCK_OLD[0], ...CLOCK_IMG];
 
 // ───────── 2) التذكرة: 6 تلميحات مخفية ─────────
 export const TICKET = [
