@@ -54,3 +54,4 @@ export function play(name) {
 // تحميل مبكر
 try { ac(); } catch (e) {}
 export function stats() { return { state: ctx && ctx.state, loaded: Object.keys(buffers).sort(), muted }; }
+window.__sablaSfx = { stats, isLocked, unlock };

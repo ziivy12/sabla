@@ -1,8 +1,8 @@
 // لوحة المقدم للجوال — أزرار كبيرة تحت، شاشة مصغّرة، والجواب واضح
-import * as G from './game.js';
-import { connect } from './net.js';
-import { morph, bindEvents, clock } from './ui.js';
-import * as S from './sfx.js';
+import * as G from './game.js?v=7';
+import { connect } from './net.js?v=7';
+import { morph, bindEvents, clock } from './ui.js?v=7';
+import * as S from './sfx.js?v=7';
 
 const qs = new URLSearchParams(location.search);
 const code = (qs.get('r') || '').toUpperCase(), key = qs.get('k') || '';

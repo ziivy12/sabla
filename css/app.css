@@ -554,3 +554,6 @@ html.tvroot { font-size: clamp(8px, min(1.12vw, 1.95vh), 30px); }
 .hostbox .qr.sm { grid-row: 1 / 4; grid-column: 1; width: 5.6rem; height: 5.6rem; }
 .hostbox b, .hostbox small { grid-column: 2; }
 .lobby .logo .l1 { font-size: 5.5rem; }
+
+.soundgate { display: none !important; }
+.soundpill { position: fixed; bottom: 4.5vh; left: 50%; transform: translateX(-50%); z-index: 70; border: 2px solid var(--gold); background: rgba(20, 12, 46, .92); color: var(--gold); font-family: var(--body); font-weight: 800; font-size: 1.3rem; padding: .5em 1.4em; border-radius: 99px; cursor: pointer; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); animation: throb 1.6s ease-in-out infinite; }

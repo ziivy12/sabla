@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body class="landing">
 <div class="bgfx"><i></i><i></i><i></i></div>
@@ -33,7 +33,7 @@
   <footer class="landfoot">صُنعت بحب في عُمان 🇴🇲</footer>
 </main>
 <script type="module">
-  import { SEGMENTS } from './js/game.js';
+  import { SEGMENTS } from './js/game.js?v=7';
   document.getElementById('segs').innerHTML = SEGMENTS.map((d, i) => `<div class="segcard" style="--i:${i}"><span>${d.icon}</span><b>${d.name}</b><small>${d.rules[0]}</small></div>`).join('');
 </script>
 </body>
