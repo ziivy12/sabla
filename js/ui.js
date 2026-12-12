@@ -1,5 +1,5 @@
 // أدوات واجهة مشتركة: رسم بدون وميض، المؤقتات، QR، الأحداث، الكونفيتي
-import * as S from './sfx.js?v=7';
+import * as S from './sfx.js?v=8';
 
 export const clock = { off: 0, timer: null, tv: false };
 const seenKeys = new WeakMap();
@@ -79,9 +79,27 @@ export function bindEvents(root, { cmd, input }) {
     const i = e.target.closest('[data-in]');
     if (i && input && !i.disabled) { e.preventDefault(); if (navigator.vibrate) navigator.vibrate(i.dataset.in === 'buzz' ? 80 : 20); input(i.dataset.in, i.dataset.a ? JSON.parse(i.dataset.a) : {}); }
   });
+  // حفظ تلقائي: أي تعديل في خانة data-autosave يرسل على طول (بدون زر حفظ)
+  const sendForm = (f) => {
+    if (!f || !f.dataset.cmdform || !cmd) return;
+    const data = Object.fromEntries(new FormData(f).entries());
+    if (Object.values(data).some((v) => String(v).trim() === '')) return;
+    const key = JSON.stringify(data); if (f.dataset.last === key) return; f.dataset.last = key;
+    cmd(f.dataset.cmdform, Object.assign({}, f.dataset.extra ? JSON.parse(f.dataset.extra) : {}, data));
+    const ok = f.querySelector('.saved'); if (ok) { ok.classList.remove('flash'); void ok.offsetWidth; ok.classList.add('flash'); }
+  };
+  const timers = new WeakMap();
+  root.addEventListener('input', (e) => {
+    const inp = e.target; if (!inp.matches || !inp.matches('[data-autosave]')) return;
+    const f = inp.form; clearTimeout(timers.get(f));
+    timers.set(f, setTimeout(() => sendForm(f), 300));
+  });
+  root.addEventListener('change', (e) => { const inp = e.target; if (inp.matches && inp.matches('[data-autosave]')) { clearTimeout(timers.get(inp.form)); sendForm(inp.form); } });
+  root.addEventListener('focusout', (e) => { const inp = e.target; if (inp.matches && inp.matches('[data-autosave]')) { clearTimeout(timers.get(inp.form)); sendForm(inp.form); } });
   root.addEventListener('submit', (e) => {
     const f = e.target; e.preventDefault();
     const data = Object.fromEntries(new FormData(f).entries());
+    if (f.querySelector('[data-autosave]')) { sendForm(f); const a = document.activeElement; if (a && f.contains(a)) a.blur(); return; }
     if (f.dataset.cmdform && cmd) { cmd(f.dataset.cmdform, Object.assign({}, f.dataset.extra ? JSON.parse(f.dataset.extra) : {}, data)); f.querySelectorAll('input[name="text"]').forEach((x) => (x.value = '')); }
     else if (f.dataset.inform && input) {
       if (f.dataset.sign && data.v !== undefined && data.v !== '') data.v = Number(data.v) * Number(f.dataset.sign);

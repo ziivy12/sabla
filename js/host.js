@@ -1,8 +1,8 @@
 // لوحة المقدم للجوال — أزرار كبيرة تحت، شاشة مصغّرة، والجواب واضح
-import * as G from './game.js?v=7';
-import { connect } from './net.js?v=7';
-import { morph, bindEvents, clock } from './ui.js?v=7';
-import * as S from './sfx.js?v=7';
+import * as G from './game.js?v=8';
+import { connect } from './net.js?v=8';
+import { morph, bindEvents, clock } from './ui.js?v=8';
+import * as S from './sfx.js?v=8';
 
 const qs = new URLSearchParams(location.search);
 const code = (qs.get('r') || '').toUpperCase(), key = qs.get('k') || '';
@@ -21,10 +21,22 @@ let showTv = localStorage.getItem('sabla-host-tv') !== '0';
 let hideAns = localStorage.getItem('sabla-host-hide') === '1';
 document.body.classList.toggle('hideans', hideAns);
 
+// آخر حالة محفوظة على الجوال → الصفحة تفتح على طول بدون «جاري الاتصال»
+const HK = 'sabla-host-' + code;
+let fresh = 0; // آخر مرة وصلت حالة من الشاشة
 const net = NEED_LOGIN ? { send() {} } : connect(code, {
   status(st) { connected = st === 'SUBSCRIBED'; if (connected) net.send('sync', {}); document.getElementById('conn').className = 'conn ' + (connected ? 'on' : 'off'); },
-  state(s) { const first = !state; state = s; clock.off = Date.now() - s.now; render(); if (first) fit(); },
+  state(s) {
+    const first = !fresh; fresh = Date.now(); state = s; clock.off = Date.now() - s.now;
+    try { localStorage.setItem(HK, JSON.stringify(s)); } catch (e) {}
+    render(); if (first) fit();
+  },
 });
+if (!NEED_LOGIN) {
+  try { const c = JSON.parse(localStorage.getItem(HK)); if (c && c.code === code) { state = c; clock.off = 0; } } catch (e) {}
+}
+// أوامر الإعدادات تتطبق على الجوال فوراً (والشاشة تأكدها بعدين)
+const INSTANT = new Set(['teamName', 'clockSec', 'toggleSeg', 'move', 'kick']);
 
 const ACT_SKIP = new Set(['toggleSeg', 'award', 'open', 'tile', 'kick', 'move', 'score']);
 function arrange(html) {
@@ -65,5 +77,11 @@ $app.addEventListener('click', (e) => {
   if (u.dataset.ui === 'ans') { hideAns = !hideAns; localStorage.setItem('sabla-host-hide', hideAns ? '1' : '0'); document.body.classList.toggle('hideans', hideAns); }
   render();
 });
-bindEvents($app, { cmd: (c, a) => { if (navigator.vibrate) navigator.vibrate(25); net.send('cmd', { k: key, c, a }); } });
-setInterval(() => { if (connected && !state) net.send('sync', {}); }, 2000);
+bindEvents($app, { cmd: (c, a) => {
+  if (navigator.vibrate) navigator.vibrate(25);
+  net.send('cmd', { k: key, c, a });
+  if (state && INSTANT.has(c)) { try { G.hostCmd(state, c, a); localStorage.setItem(HK, JSON.stringify(state)); render(); } catch (e) {} }
+} });
+// لو ما وصلت حالة جديدة نطلبها مرة ثانية بسرعة
+setInterval(() => { if (connected && (!fresh || Date.now() - fresh > 6000)) net.send('sync', {}); }, 1000);
+if (state) { render(); fit(); }

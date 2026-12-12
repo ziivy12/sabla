@@ -1,7 +1,7 @@
 // جوال اللاعب
-import * as G from './game.js?v=7';
-import { connect } from './net.js?v=7';
-import { morph, bindEvents, clock } from './ui.js?v=7';
+import * as G from './game.js?v=8';
+import { connect } from './net.js?v=8';
+import { morph, bindEvents, clock } from './ui.js?v=8';
 
 const qs = new URLSearchParams(location.search);
 const $app = document.getElementById('app');

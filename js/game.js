@@ -1,5 +1,5 @@
 // محرك «سبلة»: الحالة + الفقرات + الواجهات (الشاشة، المقدم، الجوال)
-import * as B from './banks.js?v=7';
+import * as B from './banks.js?v=8';
 
 // ───────────────── أدوات ─────────────────
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -804,10 +804,10 @@ function endTV(s) {
 // ───────────────── لوحة المقدم ─────────────────
 export function hostView(s, hostUrl) {
   if (s.phase === 'lobby') {
-    return `<div class="hsec"><h4>الفرق</h4>${[0, 1].map((t) => `<form class="row" data-cmdform="teamName" data-extra='{"t":${t}}'><span class="dot t${t}bg"></span><input name="name" value="${esc(tname(s, t))}" maxlength="18"><button class="btn">حفظ</button></form>
+    return `<div class="hsec"><h4>الفرق</h4>${[0, 1].map((t) => `<form class="row" data-cmdform="teamName" data-extra='{"t":${t}}'><span class="dot t${t}bg"></span><input name="name" data-autosave value="${esc(tname(s, t))}" maxlength="18" enterkeyhint="done"><span class="saved" title="ينحفظ تلقائياً">✓</span></form>
       <div class="row wrap">${teamP(s, t).map((p) => `<span class="pchip t${t}">${esc(pname(s, p))} <button class="x" data-cmd="move" data-a='{"pid":"${p}"}' title="انقل">⇄</button><button class="x" data-cmd="kick" data-a='{"pid":"${p}"}' title="احذف">✕</button></span>`).join('') || '<em>لا أحد</em>'}</div>`).join('')}</div>
       <div class="hsec"><h4>الفقرات</h4><div class="row wrap">${SEGS.map((d) => `<button class="btn ${s.order.includes(d.id) ? 'ok' : 'off'}" data-cmd="toggleSeg" data-a='{"id":"${d.id}"}'>${d.icon} ${esc(d.name)}</button>`).join('')}</div>
-      <form class="row" data-cmdform="clockSec"><label>ثواني تحدي الساعة</label><input name="v" type="number" value="${s.opts.clockSec}" min="15" max="120" style="width:5em"><button class="btn">حفظ</button></form></div>
+      <form class="row" data-cmdform="clockSec"><label>ثواني تحدي الساعة</label><input name="v" data-autosave type="number" inputmode="numeric" value="${s.opts.clockSec}" min="15" max="120" style="width:5em"><span class="saved" title="ينحفظ تلقائياً">✓</span></form></div>
       ${hostUrl ? `<div class="hsec"><h4>تحكم من جوالك</h4><div class="row"><div class="qr sm" data-qr="${esc(hostUrl)}"></div><p class="note">صوّر الكود بجوالك عشان تشوف الأجوبة وتتحكم بدون ما تبيّن على الشاشة</p></div></div>` : ''}
       <div class="row">${btn('start', '🚀 ابدأ اللعبة', 'pri big', '')}</div>`;
   }
