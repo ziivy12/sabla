@@ -538,3 +538,5 @@ html.tvroot { font-size: clamp(8px, min(1.12vw, 1.95vh), 30px); }
 .freeze { position: absolute; inset: 0; width: auto; height: auto; background: #fff; border-radius: 30px; }
 .segicon { font-size: 5.2rem; } .segtitle { font-size: 6.6rem; } .intro { gap: .4rem; }
 .rules { margin-top: .6rem; gap: .55rem; } .rules li { font-size: 1.6rem; padding: .4em 1.1em; }
+
+.pic { overflow: hidden; } .pic.full { border-radius: 30px; } .pic img { min-height: 0; min-width: 0; display: block; }
