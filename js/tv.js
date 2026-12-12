@@ -76,7 +76,7 @@ function focusMain() {
   if (!dock.classList.contains('open')) return;
   const a = document.activeElement;
   if (a && a !== document.body && dock.contains(a)) return;
-  const b = dock.querySelector('.btn.pri, .btn.ok, button.btn'); if (b) b.focus();
+  const b = dock.querySelector('.btn.pri') || dock.querySelector('.btn.ok') || dock.querySelector('button.btn'); if (b) { b.focus(); b.scrollIntoView({ block: 'nearest' }); }
 }
 function spatial(dir) {
   const els = focusables(); if (!els.length) return;
