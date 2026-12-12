@@ -510,3 +510,6 @@ html.tvroot { font-size: clamp(8px, min(1.12vw, 1.95vh), 30px); }
 .soundgate div { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 2.4rem 4rem; border-radius: 30px; background: linear-gradient(160deg, rgba(255, 201, 77, .25), rgba(255, 138, 61, .08)); border: 2px solid var(--gold); animation: throb 1.6s ease-in-out infinite; }
 .soundgate span { font-size: 6rem; } .soundgate b { font-family: var(--disp); font-weight: 400; font-size: 3.4rem; color: var(--gold); } .soundgate small { color: var(--mut); font-size: 1.4rem; }
 .hostpage .kbonly { display: none; }
+
+.wrongflash { opacity: 0; }
+.flashname { opacity: 0; } .flashname.anim { opacity: 1; }

@@ -7,6 +7,7 @@ const seenKeys = new WeakMap();
 export function morph(el, html) {
   const prev = seenKeys.get(el) || new Set();
   // الزر المركّز عليه ما يتحدث في idiomorph — نشيل التركيز ونرجعه بعد الرسم (للريموت)
+  const hadAnim = new Set([...el.querySelectorAll('[key].anim')].map((n) => n.getAttribute('key')));
   const act = document.activeElement; let sig = null;
   if (act && act.tagName === 'BUTTON' && el.contains(act)) { sig = [act.dataset.cmd, act.dataset.in, act.dataset.a]; act.blur(); }
   window.Idiomorph.morph(el, html, { morphStyle: 'innerHTML', ignoreActiveValue: true });
@@ -15,6 +16,7 @@ export function morph(el, html) {
   el.querySelectorAll('[key]').forEach((n) => {
     const k = n.getAttribute('key'); next.add(k);
     if (!prev.has(k)) { n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); }
+    else if (hadAnim.has(k)) n.classList.add('anim'); // نخلي الحركة على حالتها (ما ترجع تظهر بعد ما اختفت)
   });
   seenKeys.set(el, next);
   drawQRs(el);
