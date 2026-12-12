@@ -2,7 +2,7 @@ import { CLOCK_IMG } from './clockimg.js';
 // بنك محتوى «سبلة» — أسئلة عُمان والخليج والعالم
 // كل فقرة لها مصفوفة خاصة. المعرّفات تُشتق من النص لتفادي التكرار بين الجلسات.
 
-const flag = (iso) => `https://flagcdn.com/w320/${iso}.png`;
+const flag = (iso) => `https://flagcdn.com/w640/${iso}.png`;
 const F = (s) => s.trim().split(/\n/).map(l => { const [iso, ...n] = l.trim().split(' '); return { img: flag(iso), a: n.join(' ') }; });
 const E = (s) => s.trim().split(/\n/).map(l => { const t = l.trim(); const i = t.indexOf(' '); return { emoji: t.slice(0, i), a: t.slice(i + 1) }; });
 

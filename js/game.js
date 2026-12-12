@@ -118,7 +118,7 @@ SEG({
         <div class="digits tmr sec" ${attr}></div><div class="meter"><i class="bar" ${bar}></i></div></div>`;
     };
     const isFlag = /flagcdn/.test(it.img || ''), isLogo = /تطبيقات|شعارات/.test(du.cat);
-    const img = it.emoji ? `<img src="${twemoji(it.emoji)}" alt="">` : `<img src="${it.img}" alt="" class="${isFlag ? 'flag' : isLogo ? 'logo' : 'photo'}">`;
+    const img = it.emoji ? `<img src="${twemoji(it.emoji)}" alt="">` : `<img src="${it.img}" alt="" decoding="async" class="${isFlag ? 'flag' : isLogo ? 'logo' : 'photo'}">`;
     const pre = [1, 2, 3].map((k) => du.items[(du.i + k) % du.items.length]).filter((x) => x.img).map((x) => `<img src="${x.img}" alt="" class="preload">`).join('');
     return `<div class="clockrow">
       ${side(0)}

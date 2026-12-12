@@ -1,4 +1,4 @@
-// صور حقيقية لفقرة تحدي الساعة (Wikipedia / Wikimedia)
+// صور حقيقية لفقرة تحدي الساعة
 export const CLOCK_IMG = [
 {
 "cat": "حيوانات",
@@ -619,14 +619,6 @@ export const CLOCK_IMG = [
 "a": "انستقرام"
 },
 {
-"img": "assets/img/apps/03.webp",
-"a": "تيك توك"
-},
-{
-"img": "assets/img/apps/04.webp",
-"a": "يوتيوب"
-},
-{
 "img": "assets/img/apps/05.webp",
 "a": "فيسبوك"
 },
@@ -639,36 +631,8 @@ export const CLOCK_IMG = [
 "a": "تيليجرام"
 },
 {
-"img": "assets/img/apps/08.webp",
-"a": "خرائط قوقل"
-},
-{
 "img": "assets/img/apps/09.webp",
 "a": "جيميل"
-},
-{
-"img": "assets/img/apps/10.webp",
-"a": "نتفليكس"
-},
-{
-"img": "assets/img/apps/11.webp",
-"a": "سبوتيفاي"
-},
-{
-"img": "assets/img/apps/12.webp",
-"a": "أوبر"
-},
-{
-"img": "assets/img/apps/13.webp",
-"a": "طلبات"
-},
-{
-"img": "assets/img/apps/14.webp",
-"a": "كريم"
-},
-{
-"img": "assets/img/apps/16.webp",
-"a": "زوم"
 },
 {
 "img": "assets/img/apps/17.webp",
@@ -679,26 +643,6 @@ export const CLOCK_IMG = [
 "a": "شات جي بي تي"
 },
 {
-"img": "assets/img/apps/19.webp",
-"a": "أمازون"
-},
-{
-"img": "assets/img/apps/21.webp",
-"a": "ديسكورد"
-},
-{
-"img": "assets/img/apps/22.webp",
-"a": "لينكدإن"
-},
-{
-"img": "assets/img/apps/23.webp",
-"a": "بنترست"
-},
-{
-"img": "assets/img/apps/24.webp",
-"a": "ريديت"
-},
-{
 "img": "assets/img/apps/25.webp",
 "a": "ثريدز"
 },
@@ -707,241 +651,16 @@ export const CLOCK_IMG = [
 "a": "قوقل كروم"
 },
 {
-"img": "assets/img/apps/27.webp",
-"a": "سفاري"
-},
-{
 "img": "assets/img/apps/28.webp",
 "a": "ترجمة قوقل"
-},
-{
-"img": "assets/img/apps/29.webp",
-"a": "ببجي موبايل"
-},
-{
-"img": "assets/img/apps/30.webp",
-"a": "كلاش أوف كلانس"
-},
-{
-"img": "assets/img/apps/31.webp",
-"a": "روبلوكس"
-},
-{
-"img": "assets/img/apps/32.webp",
-"a": "ماينكرافت"
-},
-{
-"img": "assets/img/apps/33.webp",
-"a": "ويز"
-},
-{
-"img": "assets/img/apps/35.webp",
-"a": "دولينجو"
-},
-{
-"img": "assets/img/apps/36.webp",
-"a": "تروكولر"
-},
-{
-"img": "assets/img/apps/37.webp",
-"a": "كانفا"
 },
 {
 "img": "assets/img/apps/38.webp",
 "a": "كاب كات"
 },
 {
-"img": "assets/img/apps/39.webp",
-"a": "أنغامي"
-},
-{
-"img": "assets/img/apps/40.webp",
-"a": "إيباي"
-},
-{
-"img": "assets/img/apps/41.webp",
-"a": "باي بال"
-},
-{
 "img": "assets/img/apps/42.webp",
 "a": "ويكيبيديا"
-},
-{
-"img": "assets/img/apps/43.webp",
-"a": "قوقل"
-},
-{
-"img": "assets/img/apps/44.webp",
-"a": "تويتش"
-},
-{
-"img": "assets/img/apps/45.webp",
-"a": "فيفا (EA FC)"
-}
-]
-},
-{
-"cat": "شعارات مطاعم",
-"items": [
-{
-"img": "assets/img/restaurants/00.webp",
-"a": "ماكدونالدز"
-},
-{
-"img": "assets/img/restaurants/01.webp",
-"a": "كنتاكي"
-},
-{
-"img": "assets/img/restaurants/02.webp",
-"a": "ستاربكس"
-},
-{
-"img": "assets/img/restaurants/03.webp",
-"a": "برجر كنج"
-},
-{
-"img": "assets/img/restaurants/04.webp",
-"a": "بيتزا هت"
-},
-{
-"img": "assets/img/restaurants/05.webp",
-"a": "دومينوز"
-},
-{
-"img": "assets/img/restaurants/06.webp",
-"a": "صب واي"
-},
-{
-"img": "assets/img/restaurants/07.webp",
-"a": "هارديز"
-},
-{
-"img": "assets/img/restaurants/08.webp",
-"a": "كرسبي كريم"
-},
-{
-"img": "assets/img/restaurants/09.webp",
-"a": "تيم هورتنز"
-},
-{
-"img": "assets/img/restaurants/10.webp",
-"a": "باسكن روبنز"
-},
-{
-"img": "assets/img/restaurants/11.webp",
-"a": "كوستا كوفي"
-},
-{
-"img": "assets/img/restaurants/12.webp",
-"a": "بابا جونز"
-},
-{
-"img": "assets/img/restaurants/13.webp",
-"a": "شيك شاك"
-},
-{
-"img": "assets/img/restaurants/14.webp",
-"a": "فايف غايز"
-},
-{
-"img": "assets/img/restaurants/15.webp",
-"a": "دانكن"
-},
-{
-"img": "assets/img/restaurants/16.webp",
-"a": "تكساس تشيكن"
-},
-{
-"img": "assets/img/restaurants/18.webp",
-"a": "ليتل سيزرز"
-},
-{
-"img": "assets/img/restaurants/19.webp",
-"a": "ناندوز"
-},
-{
-"img": "assets/img/restaurants/20.webp",
-"a": "البيك"
-},
-{
-"img": "assets/img/restaurants/21.webp",
-"a": "كودو"
-},
-{
-"img": "assets/img/restaurants/22.webp",
-"a": "جوني روكتس"
-},
-{
-"img": "assets/img/restaurants/23.webp",
-"a": "تشيليز"
-},
-{
-"img": "assets/img/restaurants/24.webp",
-"a": "آبلبيز"
-},
-{
-"img": "assets/img/restaurants/25.webp",
-"a": "سينابون"
-},
-{
-"img": "assets/img/restaurants/26.webp",
-"a": "كاريبو كوفي"
-},
-{
-"img": "assets/img/restaurants/27.webp",
-"a": "بول"
-},
-{
-"img": "assets/img/restaurants/28.webp",
-"a": "وينديز"
-},
-{
-"img": "assets/img/restaurants/29.webp",
-"a": "تاكو بيل"
-},
-{
-"img": "assets/img/restaurants/30.webp",
-"a": "ديري كوين"
-},
-{
-"img": "assets/img/restaurants/31.webp",
-"a": "كارلز جونيور"
-},
-{
-"img": "assets/img/restaurants/32.webp",
-"a": "فدركرز"
-},
-{
-"img": "assets/img/restaurants/33.webp",
-"a": "آربيز"
-},
-{
-"img": "assets/img/restaurants/34.webp",
-"a": "جوليبي"
-},
-{
-"img": "assets/img/restaurants/35.webp",
-"a": "تشيك فيلا"
-},
-{
-"img": "assets/img/restaurants/36.webp",
-"a": "باندا إكسبريس"
-},
-{
-"img": "assets/img/restaurants/37.webp",
-"a": "تي جي آي فرايديز"
-},
-{
-"img": "assets/img/restaurants/39.webp",
-"a": "كوكا كولا"
-},
-{
-"img": "assets/img/restaurants/40.webp",
-"a": "بيبسي"
-},
-{
-"img": "assets/img/restaurants/41.webp",
-"a": "نستله"
 }
 ]
 },
@@ -1288,6 +1007,71 @@ export const CLOCK_IMG = [
 {
 "img": "assets/img/landmarks/43.webp",
 "a": "القرية الثقافية كتارا"
+}
+]
+},
+{
+"cat": "شعارات عمانية",
+"items": [
+{
+"img": "assets/img/omani/00.webp",
+"a": "كارجين"
+},
+{
+"img": "assets/img/omani/01.webp",
+"a": "بيت اللبان"
+},
+{
+"img": "assets/img/omani/02.webp",
+"a": "أوتوماتيك"
+},
+{
+"img": "assets/img/omani/03.webp",
+"a": "الطيران العماني"
+},
+{
+"img": "assets/img/omani/04.webp",
+"a": "عمانتل"
+},
+{
+"img": "assets/img/omani/05.webp",
+"a": "بنك مسقط"
+},
+{
+"img": "assets/img/omani/06.webp",
+"a": "بنك ظفار"
+},
+{
+"img": "assets/img/omani/07.webp",
+"a": "مزون للألبان"
+},
+{
+"img": "assets/img/omani/08.webp",
+"a": "مطاحن عمان"
+},
+{
+"img": "assets/img/omani/09.webp",
+"a": "المها للتسويق"
+},
+{
+"img": "assets/img/omani/10.webp",
+"a": "بنك نزوى"
+},
+{
+"img": "assets/img/omani/11.webp",
+"a": "صحار الدولي"
+},
+{
+"img": "assets/img/omani/12.webp",
+"a": "اتحاد الكرة العماني"
+},
+{
+"img": "assets/img/omani/13.webp",
+"a": "البنك العربي العماني"
+},
+{
+"img": "assets/img/omani/14.webp",
+"a": "نماء"
 }
 ]
 }
