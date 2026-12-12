@@ -33,6 +33,7 @@ function render() {
   for (const f of state.fx) if (f.n > lastFx) { S.play(f.s); if (f.s === 'fanfare') confetti(); }
   lastFx = state.fxn;
   document.body.classList.toggle('inlobby', state.phase === 'lobby');
+  if (window.sablaAfterRender) window.sablaAfterRender();
 }
 
 let sendT = null;
@@ -60,16 +61,50 @@ setInterval(broadcast, 2500);
 
 // لوحة المقدم + اختصارات الكيبورد
 const dock = document.getElementById('dock');
-const toggleDock = (v) => { dock.classList.toggle('open', v ?? !dock.classList.contains('open')); };
+const toggleDock = (v) => { dock.classList.toggle('open', v === undefined ? !dock.classList.contains('open') : v); };
 document.getElementById('docktoggle').onclick = () => { S.unlock(); toggleDock(); };
 document.getElementById('fs').onclick = () => { S.unlock(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
 const $mute = document.getElementById('mute');
 const paintMute = () => ($mute.textContent = S.isMuted() ? '🔇' : '🔊');
 $mute.onclick = () => { S.toggleMute(); paintMute(); }; paintMute();
 
+// تطبيق التلفاز (Android TV): ريموت بالأسهم + OK + رجوع
+const IN_APP = /SablaTV/.test(navigator.userAgent);
+if (IN_APP) document.body.classList.add('inapp');
+const focusables = () => [...document.querySelectorAll(dock.classList.contains('open') ? '#dock button, #dock input, .tvctl button' : '.tvctl button')].filter((x) => x.offsetParent && !x.disabled);
+function focusMain() {
+  if (!dock.classList.contains('open')) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && dock.contains(a)) return;
+  const b = dock.querySelector('.btn.pri, .btn.ok, button.btn'); if (b) b.focus();
+}
+function spatial(dir) {
+  const els = focusables(); if (!els.length) return;
+  const cur = document.activeElement;
+  if (!els.includes(cur)) { els[0].focus(); return; }
+  const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let best = null, bd = Infinity;
+  for (const el of els) {
+    if (el === cur) continue;
+    const q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, dx = x - cx, dy = y - cy;
+    const ok = dir === 'ArrowLeft' ? dx < -4 : dir === 'ArrowRight' ? dx > 4 : dir === 'ArrowUp' ? dy < -4 : dy > 4;
+    if (!ok) continue;
+    const main = dir === 'ArrowLeft' || dir === 'ArrowRight' ? Math.abs(dx) : Math.abs(dy), side = dir === 'ArrowLeft' || dir === 'ArrowRight' ? Math.abs(dy) : Math.abs(dx);
+    const d = main + side * 2.5; if (d < bd) { bd = d; best = el; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
+}
+window.sablaBack = () => { S.unlock(); toggleDock(); if (dock.classList.contains('open')) { document.activeElement && document.activeElement.blur(); focusMain(); } else if (document.activeElement) document.activeElement.blur(); };
+window.sablaAfterRender = () => { if (IN_APP) focusMain(); };
+// بعد نقرة الماوس نشيل التركيز عشان اختصارات الكيبورد ما تتلخبط
+dock.addEventListener('pointerup', () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'BUTTON') a.blur(); }, 0));
+
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, textarea, select')) return;
-  if (e.target.closest('button')) e.target.closest('button').blur();
+  if (e.target.matches('input, textarea, select')) { if (e.key === 'Escape' || (IN_APP && /^Arrow(Up|Down)$/.test(e.key))) { e.target.blur(); if (IN_APP) spatial(e.key); } return; }
+  const fb = e.target.closest && e.target.closest('button');
+  if (fb && (e.key === 'Enter' || e.key === ' ')) return; // زر مركّز عليه: نخلي الضغط الطبيعي
+  if (/^Arrow/.test(e.key)) { e.preventDefault(); spatial(e.key); return; }
+  if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack') { e.preventDefault(); window.sablaBack(); return; }
   S.unlock();
   const k = e.key.toLowerCase();
   if (k === 'h') return toggleDock();

@@ -775,7 +775,7 @@ function lobbyTV(s, joinUrl) {
     <div class="lobmain">${col(0)}
       <div class="joinbox"><div class="qr" data-qr="${esc(joinUrl)}"></div><div class="code">${s.code}</div><small>صوّر الكود بجوالك وادخل اسمك وفريقك</small><small class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</small></div>
       ${col(1)}</div>
-    <div class="lobnote">لاعبين على الأقل في كل فريق · <b class="gold">الهوست:</b> اضغط 🎛️ أو حرف H لفتح لوحة المقدم وابدأ</div></div>`;
+    <div class="lobnote">لاعبين على الأقل في كل فريق · <b class="gold">الهوست:</b> <span class="kbonly">اضغط 🎛️ أو حرف H لفتح لوحة المقدم وابدأ</span><span class="apponly">اضغط زر الرجوع ↩ في الريموت لفتح لوحة المقدم</span></div></div>`;
 }
 
 function endTV(s) {
