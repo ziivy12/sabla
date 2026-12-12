@@ -7,12 +7,21 @@ import * as S from './sfx.js';
 const qs = new URLSearchParams(location.search);
 const code = (qs.get('r') || '').toUpperCase(), key = qs.get('k') || '';
 const $app = document.getElementById('app');
+const NEED_LOGIN = !/^[A-Z]{4}$/.test(code) || !key;
+if (NEED_LOGIN) {
+  $app.innerHTML = `<div class="pbody"><div class="logo sm"><span class="l1">سَبْلة</span><small>لوحة المقدم</small></div>
+    <form class="col gap" id="hf"><p class="lead">افتح «الشاشة» على التلفزيون أو اللابتوب، وبتلقى كود الغرفة ورمز المقدم تحت الـQR</p>
+    <input name="r" class="codein" maxlength="4" placeholder="كود الغرفة" autocomplete="off" autocapitalize="characters" value="${code}">
+    <input name="k" maxlength="8" inputmode="numeric" placeholder="رمز المقدم" autocomplete="off" style="text-align:center;font-size:1.6rem;letter-spacing:.3em">
+    <button class="btn pri big">ادخل كمقدم 🎛️</button></form></div>`;
+  document.getElementById('hf').onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); const r = String(f.get('r')).toUpperCase().trim(), k = String(f.get('k')).trim(); if (/^[A-Z]{4}$/.test(r) && k) location.search = '?r=' + r + '&k=' + encodeURIComponent(k); };
+}
 let state = null, connected = false, toolsOpen = false;
 let showTv = localStorage.getItem('sabla-host-tv') !== '0';
 let hideAns = localStorage.getItem('sabla-host-hide') === '1';
 document.body.classList.toggle('hideans', hideAns);
 
-const net = connect(code, {
+const net = NEED_LOGIN ? { send() {} } : connect(code, {
   status(st) { connected = st === 'SUBSCRIBED'; if (connected) net.send('sync', {}); document.getElementById('conn').className = 'conn ' + (connected ? 'on' : 'off'); },
   state(s) { const first = !state; state = s; clock.off = Date.now() - s.now; render(); if (first) fit(); },
 });
@@ -32,7 +41,7 @@ function arrange(html) {
 function render() {
   if (!state) return;
   clock.timer = state.timer;
-  if (state.hostKey !== key) { morph($app, '<div class="pbody"><div class="bigmsg">الرابط قديم<small>صوّر كود التحكم من جديد من الشاشة</small></div></div>'); return; }
+  if (state.hostKey !== key) { morph($app, '<div class="pbody"><div class="bigmsg">رمز المقدم غلط<small>تأكد من الرمز اللي تحت الـQR على الشاشة</small></div><a class="btn pri big" href="host.html?r=' + code + '">جرّب مرة ثانية</a></div>'); return; }
   const g = state.seg, sc = (t) => (g ? g.score[t] : state.teams[t].wins);
   const seg = g ? G.SEGMENTS.find((x) => x.id === g.id) : null;
   const top = `<div class="hosttop">

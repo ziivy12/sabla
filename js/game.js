@@ -29,7 +29,7 @@ export const TEAM_COLORS = ['#ff4f64', '#21d4a0'];
 // ───────────────── الحالة ─────────────────
 export function newState(code) {
   return {
-    v: 1, code, hostKey: Math.random().toString(36).slice(2, 8), phase: 'lobby', now: Date.now(),
+    v: 1, code, hostKey: String(1000 + Math.floor(Math.random() * 9000)), phase: 'lobby', now: Date.now(),
     teams: [{ name: 'الصقور', wins: 0 }, { name: 'المها', wins: 0 }],
     players: {}, order: SEGS.map((x) => x.id), segi: -1, seg: null, timer: null, fx: [], fxn: 0,
     opts: { clockSec: 40 },
@@ -788,7 +788,8 @@ function lobbyTV(s, joinUrl) {
   return `<div class="lobby">
     <div class="logo"><span class="l1">سَبْلة</span><small>لعبة القعدات الخليجية</small></div>
     <div class="lobmain">${col(0)}
-      <div class="joinbox"><div class="qr" data-qr="${esc(joinUrl)}"></div><div class="code">${s.code}</div><small>صوّر الكود بجوالك وادخل اسمك وفريقك</small><small class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</small></div>
+      <div class="joinbox"><div class="qr" data-qr="${esc(joinUrl)}"></div><div class="code">${s.code}</div><small>صوّر الكود بجوالك وادخل اسمك وفريقك</small><small class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</small>
+      <div class="hostbox"><b>🎛️ للمقدم</b><div class="qr sm" data-qr="${esc(joinUrl.replace(/play\.html.*$/, 'host.html?r=' + s.code + '&k=' + s.hostKey))}"></div><small>أو افتح <span class="url">${esc(joinUrl.replace(/^https?:\/\//, '').replace(/play\.html.*$/, 'host.html'))}</span></small><small>الغرفة <b>${s.code}</b> · رمز المقدم <b>${esc(s.hostKey)}</b></small></div></div>
       ${col(1)}</div>
     <div class="lobnote">لاعبين على الأقل في كل فريق · <b class="gold">الهوست:</b> <span class="kbonly">اضغط 🎛️ أو حرف H لفتح لوحة المقدم وابدأ</span><span class="apponly">اضغط زر الرجوع ↩ في الريموت لفتح لوحة المقدم</span></div></div>`;
 }

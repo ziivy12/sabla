@@ -29,7 +29,14 @@ function load(name) {
     .then((b) => { buffers[name] = b; })
     .catch(() => { delete loading[name]; tries[name] = (tries[name] || 0) + 1; if (tries[name] < 6) setTimeout(() => load(name), 800 * tries[name]); });
 }
-export function unlock() { try { const c = ac(); if (c && c.state === 'suspended') c.resume(); } catch (e) {} }
+export function unlock() {
+  try {
+    const c = ac(); if (!c) return;
+    if (c.state !== 'running') c.resume();
+    // iOS: تشغيل صوت صامت قصير داخل الضغطة نفسها يفك القفل
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+  } catch (e) {}
+}
 export function isLocked() { const c = ac(); return !c || c.state !== 'running'; }
 export function isMuted() { return muted; }
 export function toggleMute() { muted = !muted; localStorage.setItem('sabla-mute', muted ? '1' : '0'); return muted; }

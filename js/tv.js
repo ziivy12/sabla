@@ -73,12 +73,12 @@ const IN_APP = /SablaTV/.test(navigator.userAgent);
 if (IN_APP) document.body.classList.add('inapp');
 // طبقة تفعيل الصوت (المتصفح يمنع الصوت قبل أول ضغطة)
 const $snd = document.createElement('div'); $snd.className = 'soundgate';
-$snd.innerHTML = '<div><span>🔊</span><b>اضغط لتشغيل الصوت</b><small>' + (IN_APP ? 'زر OK في الريموت' : 'أي ضغطة أو زر في الكيبورد') + '</small></div>';
+$snd.innerHTML = '<div><span>🔊</span><b>اضغط لتشغيل الصوت</b><small>' + (IN_APP ? 'زر OK في الريموت' : 'المس الشاشة أو اضغط أي زر') + '</small></div>';
 document.body.appendChild($snd);
-const gate = () => { S.unlock(); setTimeout(() => { if (!S.isLocked()) $snd.remove(); }, 150); };
-setTimeout(() => { if (!S.isLocked()) $snd.remove(); else $snd.classList.add('show'); }, 900);
-$snd.addEventListener('click', gate);
-document.addEventListener('pointerdown', gate, true); document.addEventListener('keydown', gate, true);
+// أي ضغطة (لمس، ماوس، ريموت) تفعّل الصوت وتشيل الطبقة — في الجوال iOS يحتاج touchend/click
+const gate = () => { S.unlock(); $snd.remove(); };
+setTimeout(() => { if (!S.isLocked()) $snd.remove(); else if ($snd.isConnected) $snd.classList.add('show'); }, 900);
+['click', 'touchend', 'pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, gate, true));
 const focusables = () => [...document.querySelectorAll(dock.classList.contains('open') ? '#dock button, #dock input, .tvctl button' : '.tvctl button')].filter((x) => x.offsetParent && !x.disabled);
 function focusMain() {
   if (!dock.classList.contains('open')) return;
