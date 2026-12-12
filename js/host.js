@@ -1,8 +1,8 @@
 // لوحة المقدم للجوال — أزرار كبيرة تحت، شاشة مصغّرة، والجواب واضح
-import * as G from './game.js?v=9';
-import { connect } from './net.js?v=9';
-import { morph, bindEvents, clock } from './ui.js?v=9';
-import * as S from './sfx.js?v=9';
+import * as G from './game.js?v=10';
+import { connect } from './net.js?v=10';
+import { morph, bindEvents, clock } from './ui.js?v=10';
+import * as S from './sfx.js?v=10';
 
 const qs = new URLSearchParams(location.search);
 const code = (qs.get('r') || '').toUpperCase(), key = qs.get('k') || '';
@@ -97,6 +97,7 @@ $app.addEventListener('click', (e) => {
 bindEvents($app, { cmd: (c, a) => {
   if (navigator.vibrate) navigator.vibrate(25);
   net.send('cmd', { k: key, c, a });
+  if (c === 'resetAll') { pending = {}; savePending(); }
   const pk = pkey(c, a); if (pk) { pending[pk] = { c, a, t: Date.now() }; savePending(); }
   if (state && INSTANT.has(c)) { try { G.hostCmd(state, c, a); localStorage.setItem(HK, JSON.stringify(state)); render(); } catch (e) {} }
 } });

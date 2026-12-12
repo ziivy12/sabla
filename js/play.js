@@ -1,14 +1,15 @@
 // جوال اللاعب
-import * as G from './game.js?v=9';
-import { connect } from './net.js?v=9';
-import { morph, bindEvents, clock } from './ui.js?v=9';
+import * as G from './game.js?v=10';
+import { connect } from './net.js?v=10';
+import { morph, bindEvents, clock } from './ui.js?v=10';
 
 const qs = new URLSearchParams(location.search);
 const $app = document.getElementById('app');
 let code = (qs.get('r') || '').toUpperCase();
 let pid = qs.get('pid') || localStorage.getItem('sabla-pid');
 if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('sabla-pid', pid); }
-const JK = () => 'sabla-join-' + code + '-' + pid;
+// gen يتغير مع «لعبة جديدة من الصفر» → اللاعب يرجع يختار فريقه
+const JK = () => 'sabla-join-' + code + '-' + (state && state.gen ? state.gen + '-' : '') + pid;
 let state = null, net = null, connected = false, lastJoin = 0;
 
 function codeForm() {

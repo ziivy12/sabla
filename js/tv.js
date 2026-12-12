@@ -1,8 +1,8 @@
 // الشاشة الرئيسية — هي صاحبة الحالة (المرجع)، والجوالات ترسل لها
-import * as G from './game.js?v=9';
-import * as S from './sfx.js?v=9';
-import { connect } from './net.js?v=9';
-import { morph, bindEvents, clock, confetti, baseUrl } from './ui.js?v=9';
+import * as G from './game.js?v=10';
+import * as S from './sfx.js?v=10';
+import { connect } from './net.js?v=10';
+import { morph, bindEvents, clock, confetti, baseUrl } from './ui.js?v=10';
 
 clock.tv = true;
 const qs = new URLSearchParams(location.search);

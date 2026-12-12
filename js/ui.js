@@ -1,5 +1,5 @@
 // أدوات واجهة مشتركة: رسم بدون وميض، المؤقتات، QR، الأحداث، الكونفيتي
-import * as S from './sfx.js?v=9';
+import * as S from './sfx.js?v=10';
 
 export const clock = { off: 0, timer: null, tv: false };
 const seenKeys = new WeakMap();

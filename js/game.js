@@ -1,5 +1,5 @@
 // محرك «سبلة»: الحالة + الفقرات + الواجهات (الشاشة، المقدم، الجوال)
-import * as B from './banks.js?v=9';
+import * as B from './banks.js?v=10';
 
 // ───────────────── أدوات ─────────────────
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -707,7 +707,17 @@ export function hostCmd(s, c, a = {}) {
   if (c === 'toggleSeg') { s.order = s.order.includes(a.id) ? s.order.filter((x) => x !== a.id) : SEGS.map((x) => x.id).filter((x) => x === a.id || s.order.includes(x)); return; }
   if (c === 'clockSec') { s.opts.clockSec = Math.max(15, Math.min(120, Number(a.v) || 40)); return; }
   if (c === 'start') { startGame(s); return; }
-  if (c === 'newGame') { s.phase = 'lobby'; s.seg = null; s.segi = -1; tStop(s); return; }
+  if (c === 'newGame') { s.phase = 'lobby'; s.seg = null; s.segi = -1; s.teams.forEach((t) => (t.wins = 0)); tStop(s); return; }
+  // لعبة جديدة من الصفر: نفس الغرفة ورمز المقدم، لكن الفرق واللاعبين والنقاط كلها تنمسح، والجوالات ترجع تختار فريقها
+  if (c === 'resetAll') {
+    const ask = s.phase !== 'end' && !(s.resetAsk && now() - s.resetAsk < 6000);
+    if (ask) { s.resetAsk = now(); return; }
+    const keep = { code: s.code, hostKey: s.hostKey, fxn: s.fxn, fx: s.fx };
+    Object.keys(s).forEach((k) => delete s[k]);
+    Object.assign(s, newState(keep.code), keep, { gen: now() });
+    fx(s, 'whoosh');
+    return;
+  }
   if (c === 'pause') { tPause(s); return; }
   if (c === 'resume') { tResume(s); return; }
   if (c === 'add10') { tAdd(s, 10); return; }
@@ -739,6 +749,7 @@ export function playerInput(s, pid, c, a = {}) {
 }
 
 export function tick(s) {
+  if (s.resetAsk && now() - s.resetAsk >= 6000) { delete s.resetAsk; return true; }
   if (!s.seg) return false;
   const g = s.seg, d = segDef(g.id);
   const before = JSON.stringify([g.stage, s.fxn]);
@@ -802,6 +813,7 @@ function endTV(s) {
 }
 
 // ───────────────── لوحة المقدم ─────────────────
+const resetBtn = (s) => btn('resetAll', s.resetAsk ? '⚠️ متأكد؟ اضغط مرة ثانية — يمسح الفرق واللاعبين والنقاط' : '🧹 لعبة جديدة من الصفر', s.resetAsk ? 'warn' : 'reset', '');
 export function hostView(s, hostUrl) {
   if (s.phase === 'lobby') {
     return `<div class="hsec"><h4>الفرق</h4>${[0, 1].map((t) => `<form class="row" data-cmdform="teamName" data-extra='{"t":${t}}'><span class="dot t${t}bg"></span><input name="name" data-autosave value="${esc(tname(s, t))}" maxlength="18" enterkeyhint="done"><span class="saved" title="ينحفظ تلقائياً">✓</span></form>
@@ -809,9 +821,10 @@ export function hostView(s, hostUrl) {
       <div class="hsec"><h4>الفقرات</h4><div class="row wrap">${SEGS.map((d) => `<button class="btn ${s.order.includes(d.id) ? 'ok' : 'off'}" data-cmd="toggleSeg" data-a='{"id":"${d.id}"}'>${d.icon} ${esc(d.name)}</button>`).join('')}</div>
       <form class="row" data-cmdform="clockSec"><label>ثواني تحدي الساعة</label><input name="v" data-autosave type="number" inputmode="numeric" value="${s.opts.clockSec}" min="15" max="120" style="width:5em"><span class="saved" title="ينحفظ تلقائياً">✓</span></form></div>
       ${hostUrl ? `<div class="hsec"><h4>تحكم من جوالك</h4><div class="row"><div class="qr sm" data-qr="${esc(hostUrl)}"></div><p class="note">صوّر الكود بجوالك عشان تشوف الأجوبة وتتحكم بدون ما تبيّن على الشاشة</p></div></div>` : ''}
-      <div class="row">${btn('start', '🚀 ابدأ اللعبة', 'pri big', '')}</div>`;
+      <div class="row">${btn('start', '🚀 ابدأ اللعبة', 'pri big', '')}</div>
+      <div class="row">${resetBtn(s)}</div>`;
   }
-  if (s.phase === 'end') return `<div class="row">${btn('newGame', '🔁 لعبة جديدة', 'pri big', '')}</div>`;
+  if (s.phase === 'end') return `<div class="row">${btn('resetAll', '🧹 لعبة جديدة من الصفر', 'pri big', '')}</div><div class="row">${btn('newGame', '🔁 جولة ثانية بنفس الفرق', 'off', '')}</div>`;
   const g = s.seg, d = segDef(g.id);
   let main;
   if (g.stage === 'intro') main = btn('begin', `ابدأ ${esc(d.name)} ▶`, 'pri big', 'Enter');
@@ -822,6 +835,7 @@ export function hostView(s, hostUrl) {
       ${s.timer ? (s.timer.left != null ? btn('resume', '▶ كمّل الوقت', '', '') : btn('pause', '⏸ وقّف الوقت', '', '')) + btn('add10', '+10 ثواني', '', '') : ''}
       ${[0, 1].map((t) => `<span class="scoreadj t${t}"><b>${esc(tname(s, t))}</b>${btn('score', '−', 'mini', '', { t, d: -1 })}<b>${g.score[t]}</b>${btn('score', '+', 'mini', '', { t, d: 1 })}</span>`).join('')}
       ${btn('skipSeg', g.stage === 'result' ? 'تخطي ⏭' : 'أنهِ الفقرة ⏹', 'off', '')}
+      ${resetBtn(s)}
     </div></div>`;
 }
 
