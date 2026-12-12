@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سبلة — الشاشة</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="tvpage">
+<div class="bgfx"><i></i><i></i><i></i></div>
+<div id="tv" class="tv"></div>
+<div class="tvctl"><span id="conn" class="conn"></span><button id="mute" title="الصوت (M)">🔊</button><button id="fs" title="ملء الشاشة (F)">⛶</button><button id="docktoggle" title="لوحة المقدم (H)">🎛️</button></div>
+<div id="dock" class="dock"><div class="dockhandle">لوحة المقدم · H للإخفاء</div><div id="dockbody" class="dockbody"></div></div>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/idiomorph.js"></script>
+<script type="module" src="js/tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#140c2e">
+<title>سبلة — لعبة القعدات الخليجية</title>
+<meta name="description" content="سبلة: لعبة جماعية بين فريقين بعشر فقرات وأسئلة عن عُمان والخليج والعالم. شاشة للتلفزيون وجوالات للاعبين.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="landing">
+<div class="bgfx"><i></i><i></i><i></i></div>
+<main class="land">
+  <div class="logo hero"><span class="l1">سَبْلة</span><small>لعبة القعدات الخليجية · 10 فقرات · فريقين</small></div>
+  <div class="landbtns">
+    <a class="bigcard host" href="tv.html"><span>📺</span><b>افتح الشاشة</b><small>على التلفزيون أو اللابتوب — أنت الهوست</small></a>
+    <form class="bigcard join" action="play.html"><span>📱</span><b>انضم كلاعب</b><input name="r" maxlength="4" placeholder="كود الغرفة" autocomplete="off" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()"><button class="btn pri">دخول</button></form>
+  </div>
+  <section class="segs" id="segs"></section>
+  <section class="how">
+    <h3>كيف تلعبون؟</h3>
+    <ol>
+      <li>افتح «الشاشة» على التلفزيون أو اللابتوب.</li>
+      <li>كل لاعب يصوّر الكود بجواله، يكتب اسمه ويختار فريقه.</li>
+      <li>الهوست يدير اللعبة من «لوحة المقدم» (زر 🎛️ أو حرف H) — أو من جواله بكود التحكم.</li>
+      <li>كل فقرة لها فائز، واللي يفوز بأكثر فقرات هو بطل السبلة 🏆</li>
+    </ol>
+  </section>
+  <footer class="landfoot">صُنعت بحب في عُمان 🇴🇲</footer>
+</main>
+<script type="module">
+  import { SEGMENTS } from './js/game.js';
+  document.getElementById('segs').innerHTML = SEGMENTS.map((d, i) => `<div class="segcard" style="--i:${i}"><span>${d.icon}</span><b>${d.name}</b><small>${d.rules[0]}</small></div>`).join('');
+</script>
+</body>
+</html>
