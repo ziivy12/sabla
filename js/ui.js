@@ -6,7 +6,11 @@ const seenKeys = new WeakMap();
 
 export function morph(el, html) {
   const prev = seenKeys.get(el) || new Set();
+  // الزر المركّز عليه ما يتحدث في idiomorph — نشيل التركيز ونرجعه بعد الرسم (للريموت)
+  const act = document.activeElement; let sig = null;
+  if (act && act.tagName === 'BUTTON' && el.contains(act)) { sig = [act.dataset.cmd, act.dataset.in, act.dataset.a]; act.blur(); }
   window.Idiomorph.morph(el, html, { morphStyle: 'innerHTML', ignoreActiveValue: true });
+  if (sig && clock.tv) { const b = [...el.querySelectorAll('button')].find((x) => x.dataset.cmd === sig[0] && x.dataset.in === sig[1] && x.dataset.a === sig[2]); if (b) b.focus({ preventScroll: true }); }
   const next = new Set();
   el.querySelectorAll('[key]').forEach((n) => {
     const k = n.getAttribute('key'); next.add(k);
@@ -38,7 +42,7 @@ export function updateTimers() {
     if (n.dataset.timer) left = leftG;
     else if (n.dataset.end) left = Number(n.dataset.end) - nowTv;
     else left = Number(n.dataset.left || 0);
-    n.textContent = fmt(left);
+    const tx = fmt(left); if (n.textContent !== tx) n.textContent = tx;
     n.classList.toggle('low', left <= 10000 && left > 0);
     n.classList.toggle('zero', left <= 0);
   });
@@ -61,7 +65,7 @@ export function updateTimers() {
     } else lastSec = null;
   }
 }
-setInterval(updateTimers, 100);
+(function loop() { updateTimers(); requestAnimationFrame(loop); })();
 
 export function bindEvents(root, { cmd, input }) {
   root.addEventListener('click', (e) => {

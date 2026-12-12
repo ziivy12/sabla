@@ -65,7 +65,7 @@ SEG({
   setup(s) {
     const g = s.seg, du = g.duels[g.d];
     du.p = [role(s, 0, g.d), role(s, 1, g.d)]; du.starter = (g.first + g.d) % 2; du.winner = null;
-    g.clock = null; g.flash = null; g.stage = 'ready';
+    g.clock = null; g.flash = null; g.hold = null; g.freeze = null; g.stage = 'ready';
   },
   step(s) { return `الجولة ${s.seg.d + 1} من 3`; },
   bank(g) { const c = g.clock; if (c && c.since) { c.left[c.active] = Math.max(0, c.left[c.active] - (now() - c.since)); c.since = now(); } },
@@ -73,13 +73,13 @@ SEG({
     const g = s.seg, du = g.duels[g.d];
     if (c === 'go' && g.stage === 'ready') { const T = s.opts.clockSec * 1000; g.clock = { left: [T, T], active: du.starter, since: now() }; g.stage = 'play'; fx(s, 'start'); }
     else if (g.stage === 'play' && (c === 'ok' || c === 'pass')) {
-      if (g.freeze && now() < g.freeze) return;
-      const it = du.items[du.i % du.items.length]; du.i++;
-      if (c === 'ok') { this.bank(g); g.flash = { a: it.a, n: s.fxn + 1, ok: 1 }; g.clock.active = 1 - g.clock.active; fx(s, 'correct'); }
-      else { g.flash = { a: it.a, n: s.fxn + 1, ok: 0 }; g.freeze = now() + 3000; fx(s, 'whoosh'); }
+      if ((g.freeze && now() < g.freeze) || g.hold) return;
+      const it = du.items[du.i % du.items.length];
+      if (c === 'ok') { this.bank(g); g.clock.since = null; g.hold = { until: now() + 1100, next: 1 - g.clock.active }; g.flash = { a: it.a, n: s.fxn + 1, ok: 1 }; fx(s, 'correct'); }
+      else { du.i++; g.flash = { a: it.a, n: s.fxn + 1, ok: 0 }; g.freeze = now() + 3000; fx(s, 'wrong'); }
     }
     else if (c === 'cpause' && g.clock && g.clock.since) { this.bank(g); g.clock.since = null; }
-    else if (c === 'cresume' && g.clock && !g.clock.since && g.stage === 'play') g.clock.since = now();
+    else if (c === 'cresume' && g.clock && !g.clock.since && !g.hold && g.stage === 'play') g.clock.since = now();
     else if (c === 'next' && g.stage === 'duelEnd') {
       g.d++;
       if (g.d >= 3 || Math.max(...g.score) >= 2) return 'done';
@@ -90,6 +90,7 @@ SEG({
     const g = s.seg, c = g.clock;
     let ch = false;
     if (g.freeze && now() >= g.freeze) { g.freeze = null; ch = true; }
+    if (g.hold && now() >= g.hold.until && g.stage === 'play') { const du = g.duels[g.d]; du.i++; c.active = g.hold.next; c.since = now(); g.hold = null; fx(s, 'whoosh'); ch = true; }
     if (g.stage !== 'play' || !c || !c.since) return ch;
     if (now() - c.since >= c.left[c.active]) {
       c.left[c.active] = 0; c.since = null;
@@ -118,7 +119,7 @@ SEG({
     return `<div class="clockrow">
       ${side(0)}
       <div class="picframe ${g.stage === 'duelEnd' ? 'dim' : ''}">${g.freeze ? `<div class="freeze" key="fz${du.i}">❄️<b>مجمّد</b><span class="tmr nob" data-end="${g.freeze}"></span></div>` : `<div class="pic" key="p${du.i}">${img}</div>`}
-        ${g.flash ? `<div class="flashname ${g.flash.ok ? 'ok' : 'pass'}" key="f${g.flash.n}">${esc(g.flash.a)}</div>` : ''}</div>
+        ${g.hold ? `<div class="okmark" key="ok${g.flash.n}">✓</div>` : ''}${g.flash && (g.hold || g.freeze) ? `<div class="flashname ${g.flash.ok ? 'ok' : 'pass'}" key="f${g.flash.n}">${esc(g.flash.a)}</div>` : ''}</div>
       ${side(1)}</div>
       ${g.stage === 'duelEnd' ? `<div class="banner t${du.winner}bg enter" key="w${g.d}">${esc(pname(s, du.p[du.winner]))} فاز بالجولة لفريق ${esc(tname(s, du.winner))}</div>` : `<div class="hint">${esc(du.cat)}</div>`}`;
   },
@@ -128,7 +129,7 @@ SEG({
     if (g.stage === 'play') {
       const it = du.items[du.i % du.items.length];
       return `<div class="ans">الصورة: <b>${esc(it.a)}</b></div><div class="row">${btn('ok', '✅ صح', 'ok', ' ')}${btn('pass', '⏭ باس', '', 'p')}
-      ${g.clock.since ? btn('cpause', '⏸ إيقاف', '', '') : btn('cresume', '▶ كمّل', '', '')}</div><p class="note">مسافة = صح · P = باس</p>`;
+      ${g.clock.since ? btn('cpause', '⏸ إيقاف', '', '') : btn('cresume', '▶ كمّل', '', '')}</div><p class="note kbonly">مسافة = صح · P = باس</p>`;
     }
     return btn('next', 'التالي ⟵', 'pri', 'Enter');
   },
@@ -185,7 +186,7 @@ SEG({
     const g = s.seg, it = g.list[g.q];
     if (g.stage === 'turn') return `<p>دور <b>${esc(tname(s, g.team))}</b></p>${spoil(it.a)}${btn('go', 'ابدأ ▶', 'pri', 'Enter')}`;
     if (g.stage === 'play') return `${spoil(it.a)}<div class="row wrap">${it.h.map((h, i) => btn('open', `🎫 ${i + 1}`, g.opened[i] ? 'off' : '', String(i + 1), { i })).join('')}</div>
-      <div class="row">${btn('ok', '✅ صح', 'ok', 'y')}${btn('bad', '❌ غلط', 'bad', 'n')}</div><p class="note">الأرقام 1-6 = كشط · Y صح · N غلط</p>`;
+      <div class="row">${btn('ok', '✅ صح', 'ok', 'y')}${btn('bad', '❌ غلط', 'bad', 'n')}</div><p class="note kbonly">الأرقام 1-6 = كشط · Y صح · N غلط</p>`;
     return btn('next', 'التالي ⟵', 'pri', 'Enter');
   },
   phone(s, pid) {
@@ -361,7 +362,7 @@ SEG({
   host(s) {
     const g = s.seg, it = g.items[g.r];
     if (g.stage === 'ready') return `${spoil(it.a)}${btn('go', 'ابدأ ▶', 'pri', 'Enter')}`;
-    if (g.stage === 'clues') return `${spoil(it.a)}<p class="note">${it.s ? it.s.filter((x) => x !== '—').join(' + ') : ''}</p><div class="row">${btn('reveal', '👁 اكشف التالي', '', 'v')}${btn('kbuzz', `🔔 ${esc(tname(s, 0))}`, 't0b', 'a', { t: 0 })}${btn('kbuzz', `🔔 ${esc(tname(s, 1))}`, 't1b', 'l', { t: 1 })}</div><p class="note">A / L = جرس من الكيبورد</p>`;
+    if (g.stage === 'clues') return `${spoil(it.a)}<p class="note">${it.s ? it.s.filter((x) => x !== '—').join(' + ') : ''}</p><div class="row">${btn('reveal', '👁 اكشف التالي', '', 'v')}${btn('kbuzz', `🔔 ${esc(tname(s, 0))}`, 't0b', 'a', { t: 0 })}${btn('kbuzz', `🔔 ${esc(tname(s, 1))}`, 't1b', 'l', { t: 1 })}</div><p class="note kbonly">A / L = جرس من الكيبورد</p>`;
     if (g.stage === 'buzzed') return `${spoil(it.a)}<div class="row">${btn('ok', '✅ صح', 'ok', 'y')}${btn('bad', '❌ غلط', 'bad', 'n')}</div>`;
     return btn('next', 'التالي ⟵', 'pri', 'Enter');
   },
